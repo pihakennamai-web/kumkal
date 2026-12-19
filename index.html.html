@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>คุมแคล — ติดตามแคลอรี่ & โค้ชโภชนาการ</title>
+  <!-- Google Fonts: Prompt / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#0a0a0c',
+              900: '#121216',
+              850: '#16161a',
+              800: '#1e1e24',
+              700: '#2b2b34',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Fallback CSS & Custom Mobile Styling -->
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0a0a0c;
+      color: #f4f4f5;
+      font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #0a0a0c;
+      padding-bottom: 88px;
+      position: relative;
+    }
+    .card {
+      background-color: #16161a;
+      border: 1px solid #26262e;
+      border-radius: 20px;
+    }
+    .hidden-tab { display: none !important; }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #0a0a0c; }
+    ::-webkit-scrollbar-thumb { background: #2b2b34; border-radius: 9999px; }
+    /* Toast animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: fadeSlideUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-surface-950 text-zinc-100 antialiased">
+
+  <div class="app-shell px-4 pt-4">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-surface-950 font-bold text-lg">
+          ค
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight text-white">คุมแคล</h1>
+          <p id="header-date" class="text-[11px] text-zinc-400">วันนี้</p>
+          <p id="header-profile" class="text-[10px] text-emerald-400/90 truncate max-w-[180px]">โปรไฟล์ของฉัน</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-prev-day" class="w-8 h-8 rounded-xl bg-surface-850 border border-surface-700 text-zinc-300 flex items-center justify-center text-sm active:scale-95 transition">‹</button>
+        <button id="btn-today" class="px-2.5 h-8 rounded-xl bg-surface-850 border border-surface-700 text-[11px] font-medium text-emerald-400 active:scale-95 transition">วันนี้</button>
+        <button id="btn-next-day" class="w-8 h-8 rounded-xl bg-surface-850 border border-surface-700 text-zinc-300 flex items-center justify-center text-sm active:scale-95 transition">›</button>
+      </div>
+    </header>
+
+    <!-- ================= TAB 1: DASHBOARD ================= -->
+    <main id="tab-dashboard" class="space-y-4">
+      <!-- Daily Summary Card -->
+      <section class="card p-4 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between gap-3">
+          <!-- Health Score Ring -->
+          <div class="flex items-center gap-3">
+            <div class="relative w-16 h-16 flex items-center justify-center rounded-full bg-surface-900 border-4 border-emerald-500/80 shadow-inner">
+              <div class="text-center">
+                <span id="daily-score" class="block text-xl font-bold text-white leading-none">85</span>
+                <span class="text-[9px] text-emerald-400 font-medium">คะแนน</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-[11px] text-zinc-400">แคลอรี่วันนี้</p>
+              <div class="flex items-baseline gap-1">
+                <span id="kcal-eaten" class="text-2xl font-bold text-white">0</span>
+                <span class="text-xs text-zinc-400">/ <span id="kcal-target">1,800</span> kcal</span>
+              </div>
+              <p id="kcal-remaining" class="text-[11px] text-emerald-400 font-medium mt-0.5">เหลืออีก 1,800 kcal</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="goal-badge" class="inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              ลดไขมัน
+            </span>
+          </div>
+        </div>
+
+        <!-- Kcal Progress Bar -->
+        <div class="w-full h-2.5 bg-surface-950 rounded-full overflow-hidden border border-surface-800">
+          <div id="kcal-progress" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Macros Grid -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <!-- Protein -->
+          <div class="bg-surface-800/70 rounded-2xl p-3 border border-surface-700/50 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sky-400 font-semibold">โปรตีน</span>
+              <span id="p-pct" class="text-zinc-400">0%</span>
+            </div>
+            <div class="text-xs font-bold text-white">
+              <span id="p-eaten">0</span><span class="text-[10px] text-zinc-400 font-normal">/<span id="p-target">120</span>g</span>
+            </div>
+            <div class="w-full h-1.5 bg-surface-950 rounded-full overflow-hidden">
+              <div id="p-progress" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <!-- Fat -->
+          <div class="bg-surface-800/70 rounded-2xl p-3 border border-surface-700/50 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-amber-400 font-semibold">ไขมัน</span>
+              <span id="f-pct" class="text-zinc-400">0%</span>
+            </div>
+            <div class="text-xs font-bold text-white">
+              <span id="f-eaten">0</span><span class="text-[10px] text-zinc-400 font-normal">/<span id="f-target">60</span>g</span>
+            </div>
+            <div class="w-full h-1.5 bg-surface-950 rounded-full overflow-hidden">
+              <div id="f-progress" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <!-- Carbs -->
+          <div class="bg-surface-800/70 rounded-2xl p-3 border border-surface-700/50 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-emerald-400 font-semibold">คาร์บ</span>
+              <span id="c-pct" class="text-zinc-400">0%</span>
+            </div>
+            <div class="text-xs font-bold text-white">
+              <span id="c-eaten">0</span><span class="text-[10px] text-zinc-400 font-normal">/<span id="c-target">195</span>g</span>
+            </div>
+            <div class="w-full h-1.5 bg-surface-950 rounded-full overflow-hidden">
+              <div id="c-progress" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Water & Fiber Quick Tracker -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-surface-800/60 rounded-2xl p-2.5 border border-surface-700/50 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">💧</span>
+              <div>
+                <p class="text-[10px] text-zinc-400">น้ำดื่มวันนี้</p>
+                <p class="text-xs font-bold text-sky-400"><span id="water-ml">0</span> / 2,000 ml</p>
+              </div>
+            </div>
+            <button id="btn-add-water" class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 hover:bg-sky-500/30 flex items-center justify-center text-base font-bold active:scale-90 transition">+</button>
+          </div>
+          <div class="bg-surface-800/60 rounded-2xl p-2.5 border border-surface-700/50 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🥦</span>
+              <div>
+                <p class="text-[10px] text-zinc-400">ใยอาหาร</p>
+                <p class="text-xs font-bold text-emerald-400"><span id="fiber-g">0</span> / 25 g</p>
+              </div>
+            </div>
+            <button id="btn-add-fiber" class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 flex items-center justify-center text-base font-bold active:scale-90 transition">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7-Day Macro Summary Chart -->
+      <section class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-white">สรุป Macro 7 วันย้อนหลัง (g)</h2>
+          <div class="flex items-center gap-2 text-[10px]">
+            <span class="text-sky-400">● โปรตีน</span>
+            <span class="text-amber-400">● ไขมัน</span>
+            <span class="text-emerald-400">● คาร์บ</span>
+          </div>
+        </div>
+        <div class="w-full h-40 relative">
+          <canvas id="macro7dChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Today's Meals -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-bold text-white">รายการอาหารวันนี้</h2>
+          <button onclick="switchTab('scan')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300">+ เพิ่มมื้ออาหาร</button>
+        </div>
+        <div id="meals-container" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- ================= TAB 2: SCAN & AI LOG ================= -->
+    <section id="tab-scan" class="hidden-tab space-y-4">
+      <div class="card p-4 space-y-4">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">Gemini Vision & NLP</span>
+          <h2 class="text-base font-bold text-white mt-1">ถ่ายรูปอาหาร หรือพิมพ์ชื่อเมนู</h2>
+          <p class="text-xs text-zinc-400">AI จะประเมินแคลอรี่และ Macro ให้อัตโนมัติ แก้ไขตัวเลขก่อนกดบันทึกได้</p>
+        </div>
+
+        <!-- Image Upload Box -->
+        <label class="block border-2 border-dashed border-surface-700 hover:border-emerald-500/60 rounded-2xl p-4 text-center cursor-pointer transition bg-surface-900/50">
+          <input type="file" id="food-image-input" accept="image/*" class="hidden" />
+          <div id="image-preview-wrap" class="hidden mb-2">
+            <img id="food-image-preview" class="max-h-48 mx-auto rounded-xl object-cover border border-surface-700" alt="Food Preview" />
+          </div>
+          <div id="image-placeholder" class="py-3 space-y-1">
+            <div class="text-3xl">📸</div>
+            <p class="text-xs font-medium text-zinc-300">แตะเพื่อถ่ายรูปหรือเลือกรูปอาหาร</p>
+            <p class="text-[10px] text-zinc-500">รองรับ JPG, PNG, WebP</p>
+          </div>
+        </label>
+
+        <!-- Text Prompt -->
+        <div class="space-y-1.5">
+          <label class="text-xs text-zinc-400">หรือพิมพ์รายละเอียดอาหารไทย</label>
+          <textarea id="food-text-input" rows="2" placeholder="เช่น ข้าวกะเพราอกไก่ไข่ดาวไม่สุก, ชานมเย็นหวานน้อย 1 แก้ว..." class="w-full bg-surface-800 border border-surface-700 rounded-2xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btn-ai-analyze" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-surface-950 font-bold text-sm shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition flex items-center justify-center gap-2 disabled:opacity-50">
+            <span>✨ วิเคราะห์ด้วย Gemini AI</span>
+          </button>
+          <button id="btn-clear-scan" class="px-4 py-3 rounded-2xl bg-surface-800 border border-surface-700 text-zinc-300 text-xs font-medium active:scale-95 transition">ล้าง</button>
+        </div>
+
+        <!-- Loading -->
+        <div id="ai-loading" class="hidden flex items-center justify-center gap-2 py-2 text-emerald-400 text-xs">
+          <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <span>Gemini กำลังวิเคราะห์สารอาหาร...</span>
+        </div>
+      </div>
+
+      <!-- Review / Manual Entry Form -->
+      <div class="card p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white">ตรวจสอบ / บันทึกด้วยตัวเอง</h3>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400">มื้ออาหาร</label>
+            <select id="log-meal" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="เช้า">🌅 เช้า</option>
+              <option value="กลางวัน">☀️ กลางวัน</option>
+              <option value="เย็น">🌙 เย็น</option>
+              <option value="ของว่าง">🍎 ของว่าง</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400">พลังงาน (kcal)</label>
+            <input type="number" id="log-kcal" placeholder="0" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-zinc-400">ชื่อเมนูอาหาร</label>
+          <input type="text" id="log-name" placeholder="เช่น ข้าวผัดกุ้ง" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[11px] text-sky-400">โปรตีน (g)</label>
+            <input type="number" id="log-protein" step="0.1" placeholder="0" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="text-[11px] text-amber-400">ไขมัน (g)</label>
+            <input type="number" id="log-fat" step="0.1" placeholder="0" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="text-[11px] text-emerald-400">คาร์บ (g)</label>
+            <input type="number" id="log-carbs" step="0.1" placeholder="0" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+        <button id="btn-save-food" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-surface-950 font-bold text-sm active:scale-[0.98] transition">
+          + บันทึกลงรายการวันนี้
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: WEEKLY COACH ================= -->
+    <section id="tab-coach" class="hidden-tab space-y-4">
+      <!-- Log Weight Card -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">Adaptive TDEE Coach</span>
+            <h2 class="text-base font-bold text-white mt-1">บันทึกน้ำหนักวันนี้</h2>
+          </div>
+          <span class="text-2xl">⚖️</span>
+        </div>
+        <div class="flex gap-2">
+          <input type="number" id="weight-input" step="0.1" placeholder="เช่น 67.5" class="flex-1 bg-surface-800 border border-surface-700 rounded-2xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+          <button id="btn-save-weight" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-surface-950 font-bold text-sm active:scale-95 transition">บันทึก</button>
+        </div>
+      </div>
+
+      <!-- Weight Trend Chart -->
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-white">แนวโน้มน้ำหนัก 7 วันย้อนหลัง (kg)</h3>
+          <span id="weight-avg-badge" class="text-[11px] font-semibold text-amber-400">เฉลี่ย -- kg</span>
+        </div>
+        <div class="w-full h-44 relative">
+          <canvas id="weightChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Coach Recommendation -->
+      <div class="card p-4 border-emerald-500/30 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🤖</span>
+          <h3 class="text-sm font-bold text-white">สรุปคำแนะนำโค้ชรายสัปดาห์</h3>
+        </div>
+        <p id="coach-summary-text" class="text-xs text-zinc-300 leading-relaxed">
+          บันทึกน้ำหนักอย่างน้อย 2 วันในสัปดาห์นี้ เพื่อให้ระบบคำนวณแนวโน้มและแนะนำการปรับแคลอรี่อัตโนมัติครับ
+        </p>
+        <div id="coach-action-box" class="hidden bg-surface-900 rounded-2xl p-3 border border-surface-700 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] text-zinc-400">เป้าหมายแคลอรี่ที่แนะนำ</p>
+            <p id="coach-rec-kcal" class="text-lg font-bold text-emerald-400">1,800 kcal</p>
+          </div>
+          <button id="btn-apply-coach" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-surface-950 text-xs font-bold active:scale-95 transition">
+            ใช้ค่านี้
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: PLAN & SETTINGS ================= -->
+    <section id="tab-settings" class="hidden-tab space-y-4">
+      <!-- My Profile Identity Card -->
+      <div class="card p-4 border-emerald-500/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">Persistent Profile</span>
+            <h2 class="text-base font-bold text-white mt-1">โปรไฟล์ของฉัน</h2>
+            <p id="profile-status-text" class="text-[11px] text-zinc-400">จดจำข้อมูลและแผนย้อนหลังอัตโนมัติในเครื่องนี้</p>
+          </div>
+          <span class="text-2xl">🪪</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400">ชื่อ / ชื่อเล่น</label>
+            <input type="text" id="profile-name" placeholder="เช่น สายคุมหุ่น" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400">รหัสอ้างอิงโปรไฟล์ (ไม่บังคับ)</label>
+            <input type="text" id="profile-code" placeholder="เช่น MY-DIET-01" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-zinc-400 bg-surface-900/80 border border-surface-700/50 rounded-xl px-3 py-2">
+          <span>จำนวนวันที่เคยบันทึกแผน: <strong id="profile-days-count" class="text-white">0</strong> วัน</span>
+          <span id="profile-last-saved">บันทึกอัตโนมัติ</span>
+        </div>
+      </div>
+
+      <!-- BMR/TDEE Calculator -->
+      <div class="card p-4 border-emerald-500/30 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">Mifflin-St Jeor Calculator</span>
+            <h2 class="text-base font-bold text-white mt-1">คำนวณและวางแผนสารอาหาร</h2>
+          </div>
+          <span class="text-2xl">🧮</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400">เพศ</label>
+            <select id="calc-gender" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="male">ชาย</option>
+              <option value="female">หญิง</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400">อายุ (ปี)</label>
+            <input type="number" id="calc-age" value="28" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400">น้ำหนัก (kg)</label>
+            <input type="number" id="calc-weight" step="0.1" value="68" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400">ส่วนสูง (cm)</label>
+            <input type="number" id="calc-height" value="170" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-zinc-400">ระดับกิจกรรม</label>
+          <select id="calc-activity" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <option value="1.2">นั่งทำงานไม่ค่อยออกกำลังกาย (1.2)</option>
+            <option value="1.375" selected>ออกกำลังกายเบาๆ 1-3 วัน/สัปดาห์ (1.375)</option>
+            <option value="1.55">ออกกำลังกายปานกลาง 3-5 วัน/สัปดาห์ (1.55)</option>
+            <option value="1.725">ออกกำลังกายหนัก 6-7 วัน/สัปดาห์ (1.725)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-zinc-400">เป้าหมาย</label>
+          <select id="calc-goal" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <option value="cut">🔥 ลดไขมัน (Fat Loss: TDEE - 400 kcal)</option>
+            <option value="minicut">⚡ ลดไขมันแบบเร่งด่วน (Mini-Cut: TDEE - 600 kcal)</option>
+            <option value="recomp">🔄 เพิ่มกล้ามเนื้อ + ลดไขมัน (Body Recomp: TDEE - 150 kcal)</option>
+            <option value="dietbreak">🧘 ช่วงพักไดเอท / ฟื้นเผาผลาญ (Diet Break: TDEE)</option>
+            <option value="maintain">⚖️ รักษาน้ำหนัก (Maintain: TDEE)</option>
+            <option value="bulk">💪 เพิ่มกล้ามเนื้อ (Lean Bulk: TDEE + 250 kcal)</option>
+          </select>
+          <p id="goal-desc-text" class="text-[11px] text-zinc-400 mt-1.5 leading-relaxed bg-surface-900/70 border border-surface-700/50 rounded-xl px-3 py-2"></p>
+          <p id="goal-warning-text" class="hidden text-[11px] text-amber-400 mt-1.5 leading-relaxed bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">
+            ⚠️ คำแนะนำ: แผน Mini-Cut ควรทำเพียงระยะสั้น 4–6 สัปดาห์เท่านั้น และระบบจะไม่ปรับแคลอรี่ให้ต่ำกว่า BMR เพื่อป้องกันการสูญเสียกล้ามเนื้อและผลกระทบต่อระบบเผาผลาญ
+          </p>
+        </div>
+
+        <button id="btn-calculate-plan" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-surface-950 font-bold text-sm shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
+          คำนวณและอัปเดตเป้าหมายทั้งแอป
+        </button>
+
+        <!-- Result Preview -->
+        <div class="bg-surface-950 rounded-2xl p-3 border border-surface-700/60 space-y-2">
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-surface-850 rounded-xl p-2">
+              <p class="text-[10px] text-zinc-400">BMR</p>
+              <p id="res-bmr" class="text-sm font-bold text-white">-- kcal</p>
+            </div>
+            <div class="bg-surface-850 rounded-xl p-2">
+              <p class="text-[10px] text-zinc-400">TDEE</p>
+              <p id="res-tdee" class="text-sm font-bold text-amber-400">-- kcal</p>
+            </div>
+          </div>
+          <div class="text-center bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-2.5">
+            <p class="text-[10px] text-emerald-400 font-medium">เป้าหมายแคลอรี่รายวัน</p>
+            <p id="res-target-kcal" class="text-xl font-bold text-white">1,800 kcal</p>
+            <p class="text-[11px] text-zinc-300 mt-1">
+              โปรตีน <span id="res-p" class="text-sky-400 font-bold">120</span>g •
+              ไขมัน <span id="res-f" class="text-amber-400 font-bold">60</span>g •
+              คาร์บ <span id="res-c" class="text-emerald-400 font-bold">195</span>g
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gemini 1-Day Thai Meal Planner -->
+      <div class="card p-4 border-violet-500/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-full">Gemini AI Meal Planner</span>
+            <h3 class="text-sm font-bold text-white mt-1">ให้ Gemini จัดแผนอาหารไทย 1 วัน (แยกมื้อ 3–4 เมนู)</h3>
+          </div>
+          <span class="text-2xl">🍱</span>
+        </div>
+
+        <!-- Situation Selector -->
+        <div class="space-y-1.5">
+          <label class="text-[11px] text-zinc-400">เลือกสถานการณ์ของวันนี้ก่อนสั่ง AI</label>
+          <div id="situation-pills" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-situation="rush" class="sit-btn px-2.5 py-2 rounded-xl text-[11px] font-semibold border border-violet-500 bg-violet-500/20 text-violet-200 text-left transition">⚡ เร่งรีบ / พกง่าย</button>
+            <button type="button" data-situation="outside" class="sit-btn px-2.5 py-2 rounded-xl text-[11px] font-semibold border border-surface-700 bg-surface-850 text-zinc-300 text-left transition">🍜 ตามสั่ง / ข้างนอก</button>
+            <button type="button" data-situation="home" class="sit-btn px-2.5 py-2 rounded-xl text-[11px] font-semibold border border-surface-700 bg-surface-850 text-zinc-300 text-left transition">🍳 ทำเอง / คุมเข้ม</button>
+            <button type="button" data-situation="budget" class="sit-btn px-2.5 py-2 rounded-xl text-[11px] font-semibold border border-surface-700 bg-surface-850 text-zinc-300 text-left transition">🏪 งบประหยัด / เซเว่น</button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2">
+          <button id="btn-generate-meal-plan" class="flex-1 py-2.5 rounded-2xl bg-violet-500 hover:bg-violet-400 text-white font-bold text-xs active:scale-[0.98] transition disabled:opacity-50">
+            ⚡ จัดแผนอาหาร 1 วันตามเป้า Macro
+          </button>
+          <button id="btn-regen-meal-plan" title="สร้างแผนใหม่ / สลับเมนู" class="px-3.5 py-2.5 rounded-2xl bg-surface-800 border border-violet-500/40 text-violet-300 hover:bg-violet-500/20 text-xs font-bold active:scale-95 transition disabled:opacity-50">
+            🔄 สลับเมนู
+          </button>
+        </div>
+
+        <!-- Status / Loading -->
+        <div id="plan-loading" class="hidden flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-300 text-xs">
+          <svg class="animate-spin h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <span id="plan-loading-text">กำลังให้ Gemini คิดแผนใหม่ตามสถานการณ์...</span>
+        </div>
+
+        <!-- Source / History Meta -->
+        <div id="plan-meta" class="hidden flex items-center justify-between text-[10px] text-zinc-400 px-1">
+          <span id="plan-source-badge">แหล่งที่มา: --</span>
+          <span id="plan-updated-at">--</span>
+        </div>
+
+        <!-- Meal Plan Results Grouped by Meal -->
+        <div id="meal-plan-results" class="space-y-3"></div>
+      </div>
+
+      <!-- API Key & Data Management -->
+      <div class="card p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white">การตั้งค่า API & ข้อมูล</h3>
+        <div>
+          <label class="text-[11px] text-zinc-400">Gemini API Key (เว้นว่างได้หากรันบน Canvas)</label>
+          <input type="password" id="api-key-input" placeholder="AIzaSy..." class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <button id="btn-save-apikey" class="w-full py-2 rounded-xl bg-surface-800 border border-surface-700 text-xs font-semibold text-zinc-200 hover:bg-surface-700 transition">บันทึก API Key</button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-export-backup" class="py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold active:scale-95 transition">💾 สำรองโปรไฟล์ (JSON)</button>
+          <label class="py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-semibold active:scale-95 transition text-center cursor-pointer">
+            📂 กู้คืนโปรไฟล์
+            <input type="file" id="import-backup-input" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-export-csv" class="py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-semibold active:scale-95 transition">📥 ส่งออก CSV</button>
+          <button id="btn-open-reset" class="py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold active:scale-95 transition">🗑️ รีเซ็ตข้อมูล</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: PROFILE SETTINGS ================= -->
+    <section id="tab-profile" class="hidden-tab space-y-4">
+      <div class="card p-4 border-emerald-500/30 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">Profile Identity</span>
+            <h2 class="text-base font-bold text-white mt-1">ตั้งค่าโปรไฟล์</h2>
+            <p class="text-xs text-zinc-400">กำหนดชื่อ รูปแบบหัวข้อด้านบน และข้อมูลส่วนตัวของแผนนี้</p>
+          </div>
+          <span class="text-2xl">👤</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400">ชื่อโปรไฟล์</label>
+            <input type="text" id="prof-name" placeholder="เช่น เคน" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400">รูปแบบคำนำหน้าบนหัวเว็บ</label>
+            <select id="prof-prefix" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="แผนของ">แผนของ ...</option>
+              <option value="โปรไฟล์ของ">โปรไฟล์ของ ...</option>
+              <option value="custom">กำหนดเอง</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="prof-custom-wrap" class="hidden">
+          <label class="text-[11px] text-zinc-400">ข้อความหัวข้อกำหนดเอง</label>
+          <input type="text" id="prof-custom-label" placeholder="เช่น เคน • สายลีน 2026" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400">รหัสอ้างอิง / โน้ตสั้น</label>
+            <input type="text" id="prof-code" placeholder="เช่น KEN-01" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400">น้ำหนักเป้าหมาย (kg)</label>
+            <input type="number" id="prof-target-weight" step="0.1" placeholder="เช่น 65.0" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-zinc-400">ข้อจำกัดอาหาร / โน้ตส่วนตัว</label>
+          <textarea id="prof-notes" rows="2" placeholder="เช่น แพ้อาหารทะเล, ไม่กินเผ็ดจัด, เน้นโปรตีนมื้อเย็น" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <button id="btn-save-profile-tab" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-surface-950 font-bold text-sm shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
+          บันทึกโปรไฟล์และอัปเดตหัวเว็บ
+        </button>
+      </div>
+
+      <div class="card p-4 space-y-2.5">
+        <h3 class="text-sm font-bold text-white">สรุปข้อมูลโปรไฟล์ปัจจุบัน</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-surface-900 rounded-xl p-3 border border-surface-700/60">
+            <p class="text-[10px] text-zinc-400">ป้ายที่แสดงด้านบน</p>
+            <p id="prof-preview-banner" class="font-bold text-emerald-400 mt-0.5 truncate">โปรไฟล์ของฉัน</p>
+          </div>
+          <div class="bg-surface-900 rounded-xl p-3 border border-surface-700/60">
+            <p class="text-[10px] text-zinc-400">วันที่บันทึกทั้งหมด</p>
+            <p id="prof-days-summary" class="font-bold text-white mt-0.5">0 วัน</p>
+          </div>
+        </div>
+        <p id="prof-notes-preview" class="text-[11px] text-zinc-400 bg-surface-900/70 rounded-xl px-3 py-2 border border-surface-700/40">
+          ยังไม่มีโน้ตเพิ่มเติม
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-surface-900/95 backdrop-blur-lg border-t border-surface-800">
+    <div class="max-w-[480px] mx-auto grid grid-cols-5 px-1.5 py-2">
+      <button data-tab="dashboard" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-emerald-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-semibold">หน้าหลัก</span>
+      </button>
+      <button data-tab="scan" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-zinc-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-medium">บันทึก/AI</span>
+      </button>
+      <button data-tab="coach" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-zinc-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <span class="text-[10px] font-medium">โค้ช</span>
+      </button>
+      <button data-tab="settings" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-zinc-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-medium">แผน/ตั้งค่า</span>
+      </button>
+      <button data-tab="profile" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-zinc-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="text-[10px] font-medium">โปรไฟล์</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card p-5 max-w-xs w-full space-y-4 border-rose-500/40">
+      <h3 class="text-base font-bold text-white">ยืนยันการรีเซ็ตข้อมูล?</h3>
+      <p class="text-xs text-zinc-400">รายการอาหาร น้ำหนัก และค่าที่บันทึกไว้ทั้งหมดจะถูกลบออกถาวร</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-cancel-reset" class="py-2.5 rounded-xl bg-surface-800 text-zinc-200 text-xs font-semibold">ยกเลิก</button>
+        <button id="btn-confirm-reset" class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold">ลบทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-surface-800 border border-emerald-500/40 text-xs font-medium text-white shadow-xl toast-anim"></div>
+
+  <script>
+    // =========================================================
+    // STATE & STORAGE
+    // =========================================================
+    const STORAGE_KEY = 'kindee_ai_app_v2';
+    const MEAL_TYPES = ['เช้า', 'กลางวัน', 'เย็น', 'ของว่าง'];
+    const MEAL_ICONS = { 'เช้า': '🌅', 'กลางวัน': '☀️', 'เย็น': '🌙', 'ของว่าง': '🍎' };
+
+    const MEAL_PRESETS = {
+      'เช้า': [
+        {
+          id: 'b_toast_egg',
+          tag: 'ปกติ/ทำง่าย',
+          name: 'ขนมปังโฮลวีต 2 แผ่น + ไข่ต้ม 2–3 ฟอง',
+          kcal: 340, protein: 22, fat: 13, carbs: 34, fiber: 6
+        },
+        {
+          id: 'b_oats_soy',
+          tag: 'อิ่มนาน',
+          name: 'ข้าวโอ๊ต + นมถั่วเหลืองไม่หวาน + ผลไม้',
+          kcal: 360, protein: 17, fat: 10, carbs: 50, fiber: 8
+        },
+        {
+          id: 'b_banana_whey',
+          tag: 'เร่งรีบ/สำรอง',
+          name: 'กล้วยหอม + เวย์โปรตีน ~28 g',
+          kcal: 245, protein: 28, fat: 2, carbs: 29, fiber: 3
+        }
+      ],
+      'กลางวัน': [
+        {
+          id: 'l_kaprao_chicken',
+          tag: 'ร้านตามสั่ง',
+          name: 'ข้าวราดกะเพราอกไก่ไม่มัน + ไข่ดาวน้ำ',
+          kcal: 520, protein: 42, fat: 14, carbs: 56, fiber: 4
+        },
+        {
+          id: 'l_noodle_soup',
+          tag: 'ซดคล่อง',
+          name: 'ก๋วยเตี๋ยวน้ำใสเส้นหมี่เนื้อล้วน ไม่เจียว',
+          kcal: 450, protein: 35, fat: 11, carbs: 52, fiber: 3
+        },
+        {
+          id: 'l_grilled_chicken',
+          tag: 'คุมมัน',
+          name: 'ข้าวหน้าไก่ย่างลอกหนัง + ผักลวก',
+          kcal: 480, protein: 39, fat: 10, carbs: 58, fiber: 5
+        }
+      ],
+      'เย็น': [
+        {
+          id: 'd_suki_clear',
+          tag: 'เบา/อิ่ม',
+          name: 'สุกี้น้ำไก่/ทะเล วุ้นเส้นน้อย ผักเยอะ',
+          kcal: 380, protein: 32, fat: 8, carbs: 44, fiber: 6
+        },
+        {
+          id: 'd_steamed_fish',
+          tag: 'สมดุล',
+          name: 'ปลานึ่ง/ย่าง + ผักลวก + ข้าวครึ่ง–1 ทัพพี',
+          kcal: 410, protein: 37, fat: 11, carbs: 40, fiber: 5
+        },
+        {
+          id: 'd_tofu_egg_soup',
+          tag: 'เบาก่อนนอน',
+          name: 'เต้าหู้ขาว/ไข่ตุ๋น + ซุปผักใส',
+          kcal: 270, protein: 23, fat: 13, carbs: 14, fiber: 4
+        }
+      ],
+      'ของว่าง': [
+        {
+          id: 's_yogurt_soy',
+          tag: 'เติมโปรตีน',
+          name: 'กรีกโยเกิร์ตไม่หวาน / นมถั่วเหลืองไม่หวาน',
+          kcal: 150, protein: 14, fat: 4, carbs: 12, fiber: 1
+        },
+        {
+          id: 's_egg_fruit',
+          tag: 'กันหิว',
+          name: 'ไข่ต้ม 1–2 ฟอง หรือผลไม้ไฟเบอร์สูง',
+          kcal: 140, protein: 9, fat: 6, carbs: 14, fiber: 3
+        },
+        {
+          id: 's_nuts_pack',
+          tag: 'สำรอง/พกง่าย',
+          name: 'ถั่วอบไม่ปรุงรส 1 กำมือเล็ก',
+          kcal: 170, protein: 5, fat: 15, carbs: 6, fiber: 2
+        }
+      ]
+    };
+
+    const GOAL_CONFIGS = {
+      cut: {
+        label: 'ลดไขมัน',
+        fullName: 'ลดไขมัน (Fat Loss)',
+        kcalAdj: -400,
+        pPerKg: 1.8,
+        fPerKg: 0.75,
+        desc: 'ลดแคลอรี่ลง 400 kcal/วัน จาก TDEE เน้นโปรตีน 1.8 g/kg เพื่อรักษามวลกล้ามเนื้อและลดไขมันอย่างยั่งยืน'
+      },
+      minicut: {
+        label: 'Mini-Cut',
+        fullName: 'ลดไขมันแบบเร่งด่วน (Mini-Cut 4-6 สัปดาห์)',
+        kcalAdj: -600,
+        pPerKg: 2.1,
+        fPerKg: 0.7,
+        desc: 'ลดแคลอรี่ลง 600 kcal/วัน จาก TDEE พร้อมดันโปรตีนสูง 2.1 g/kg เพื่อเร่งลดไขมันในระยะสั้นและป้องกันการเสียกล้ามเนื้อ',
+        warning: true
+      },
+      recomp: {
+        label: 'Body Recomp',
+        fullName: 'เพิ่มกล้ามเนื้อ + ลดไขมัน (Body Recomp)',
+        kcalAdj: -150,
+        pPerKg: 2.1,
+        fPerKg: 0.75,
+        desc: 'ลดแคลอรี่เล็กน้อย 150 kcal/วัน จาก TDEE และเน้นโปรตีนสูง 2.1 g/kg เหมาะสำหรับปั้นหุ่น เพิ่มกล้ามเนื้อควบคู่กับลดไขมัน'
+      },
+      dietbreak: {
+        label: 'Diet Break',
+        fullName: 'ช่วงพักไดเอท / ฟื้นเผาผลาญ (Diet Break)',
+        kcalAdj: 0,
+        pPerKg: 1.8,
+        fPerKg: 0.8,
+        desc: 'ปรับแคลอรี่กลับมาเท่ากับ TDEE เพื่อให้ร่างกายและฮอร์โมนได้พักจากการคุมอาหาร ลดความเครียดสะสมและฟื้นฟูระบบเผาผลาญ'
+      },
+      maintain: {
+        label: 'รักษาน้ำหนัก',
+        fullName: 'รักษาน้ำหนัก (Maintain)',
+        kcalAdj: 0,
+        pPerKg: 1.6,
+        fPerKg: 0.8,
+        desc: 'กินเท่ากับพลังงานที่ใช้จริง (TDEE) เน้นความสมดุลของสารอาหารเพื่อรักษาน้ำหนักและระดับพลังงานในชีวิตประจำวัน'
+      },
+      bulk: {
+        label: 'Lean Bulk',
+        fullName: 'เพิ่มกล้ามเนื้อ (Lean Bulk)',
+        kcalAdj: 250,
+        pPerKg: 1.8,
+        fPerKg: 0.8,
+        desc: 'เพิ่มแคลอรี่ +250 kcal/วัน จาก TDEE เน้นสร้างกล้ามเนื้อแบบค่อยเป็นค่อยไปและจำกัดไขมันสะสมให้ต่ำที่สุด'
+      }
+    };
+
+    let selectedDate = getTodayStr();
+    let uploadedBase64 = null;
+    let uploadedMime = null;
+    let macro7dChart = null;
+    let weightChart = null;
+    let coachRecKcal = null;
+    let selectedSituation = 'rush';
+    let generatedMealPlanByMeal = {};
+
+    const SITUATION_CONFIGS = {
+      rush: {
+        label: 'เร่งรีบ / พกง่าย',
+        promptHint: 'เน้นเมนูไว พกง่าย เปิดกินได้ทันที ไม่ต้องทำครัวซับซ้อน เช่น ไข่ต้ม นมถั่วเหลือง โยเกิร์ต โฮลวีต หรือเวย์/กล้วยในบางตัวเลือก'
+      },
+      outside: {
+        label: 'ตามสั่ง / ข้างนอก',
+        promptHint: 'เน้นอาหารไทยตามร้านข้างทาง/ฟู้ดคอร์ท สั่งปรับสูตรได้ เช่น กะเพราไม่มัน ก๋วยเตี๋ยวน้ำใส เกาเหลา สุกี้น้ำ'
+      },
+      home: {
+        label: 'ทำเอง / คุมเข้ม',
+        promptHint: 'เน้นทำอาหารเองที่บ้าน คุมน้ำมัน โซเดียม และสัดส่วนโปรตีน/ใยอาหารได้แม่นยำ'
+      },
+      budget: {
+        label: 'งบประหยัด / เซเว่น',
+        promptHint: 'เน้นของหาซื้อง่ายในร้านสะดวกซื้อ/เซเว่น งบประหยัด อ่านฉลากชัดเจน'
+      }
+    };
+
+    const FALLBACK_MEAL_BANK = {
+      rush: {
+        'เช้า': [
+          { name: 'กล้วยหอม 1 ผล + เวย์โปรตีน 28g', kcal: 230, protein: 29, fat: 2, carbs: 27, fiber: 3 },
+          { name: 'ขนมปังโฮลวีต 2 แผ่น + ไข่ต้ม 2 ฟอง', kcal: 290, protein: 18, fat: 12, carbs: 28, fiber: 5 },
+          { name: 'นมถั่วเหลืองไม่หวาน 1 กล่อง + อัลมอนด์ 10 เม็ด', kcal: 210, protein: 12, fat: 12, carbs: 14, fiber: 3 }
+        ],
+        'กลางวัน': [
+          { name: 'อกไก่นุ่มพร้อมทาน + ข้าวกล้องถ้วยเล็ก', kcal: 390, protein: 36, fat: 7, carbs: 46, fiber: 4 },
+          { name: 'สลัดอกไก่ย่างน้ำใส + ขนมปังโฮลวีต 1 แผ่น', kcal: 340, protein: 30, fat: 9, carbs: 34, fiber: 5 },
+          { name: 'บะหมี่ผักอกไก่ฉีก (ไม่เจียว)', kcal: 370, protein: 32, fat: 8, carbs: 43, fiber: 3 }
+        ],
+        'เย็น': [
+          { name: 'สุกี้น้ำอกไก่ผักรวม (วุ้นเส้นน้อย)', kcal: 330, protein: 29, fat: 7, carbs: 36, fiber: 5 },
+          { name: 'ไข่ตุ๋นทรงเครื่อง + ผักลวกจิ้มแจ่วไม่หวาน', kcal: 270, protein: 21, fat: 12, carbs: 18, fiber: 4 },
+          { name: 'ปลากะพงนึ่งซีอิ๊ว + ผักกาดขาวลวก', kcal: 310, protein: 34, fat: 9, carbs: 16, fiber: 4 }
+        ],
+        'ของว่าง': [
+          { name: 'กรีกโยเกิร์ตไม่หวาน 1 ถ้วย', kcal: 130, protein: 15, fat: 3, carbs: 9, fiber: 1 },
+          { name: 'ไข่ต้ม 1 ฟอง + แอปเปิลครึ่งลูก', kcal: 135, protein: 7, fat: 5, carbs: 16, fiber: 3 },
+          { name: 'ถั่วแระญี่ปุ่นต้ม 120g', kcal: 145, protein: 12, fat: 6, carbs: 12, fiber: 6 }
+        ]
+      },
+      outside: {
+        'เช้า': [
+          { name: 'โจ๊กหมูไม่ใส่ไข่เยี่ยวม้า + ไข่ลวก 1 ฟอง', kcal: 320, protein: 20, fat: 10, carbs: 36, fiber: 2 },
+          { name: 'เกาเหลาเลือดหมูไม่กระเทียมเจียว + ข้าวสวยครึ่งทัพพี', kcal: 340, protein: 27, fat: 11, carbs: 32, fiber: 3 },
+          { name: 'ข้าวต้มปลากะพงไม่ใส่กระเทียมเจียว', kcal: 290, protein: 26, fat: 6, carbs: 33, fiber: 2 }
+        ],
+        'กลางวัน': [
+          { name: 'ข้าวกะเพราอกไก่ไม่มัน + ไข่ดาวน้ำ', kcal: 460, protein: 38, fat: 13, carbs: 48, fiber: 4 },
+          { name: 'ก๋วยเตี๋ยวน้ำใสเส้นหมี่ไก่ฉีก', kcal: 390, protein: 28, fat: 9, carbs: 49, fiber: 3 },
+          { name: 'ข้าวหน้าไก่ย่างลอกหนัง + แตงกวา', kcal: 430, protein: 34, fat: 11, carbs: 49, fiber: 3 }
+        ],
+        'เย็น': [
+          { name: 'ต้มยำปลาน้ำใส + ผักลวก', kcal: 260, protein: 31, fat: 8, carbs: 15, fiber: 3 },
+          { name: 'ยำวุ้นเส้นอกไก่ไม่ใส่ถั่วทอด', kcal: 310, protein: 27, fat: 8, carbs: 32, fiber: 4 },
+          { name: 'ลาบไก่ไม่หนัง + กะหล่ำปลีสด', kcal: 295, protein: 30, fat: 10, carbs: 19, fiber: 4 }
+        ],
+        'ของว่าง': [
+          { name: 'ฝรั่งสด 150g', kcal: 90, protein: 2, fat: 0.5, carbs: 20, fiber: 6 },
+          { name: 'น้ำเต้าหู้ไม่ใส่เครื่อง/หวานน้อย 1 ถุง', kcal: 120, protein: 9, fat: 5, carbs: 10, fiber: 1 },
+          { name: 'ลูกชิ้นปิ้งไม่ราดน้ำจิ้มเยอะ 3 ไม้', kcal: 180, protein: 12, fat: 7, carbs: 16, fiber: 1 }
+        ]
+      },
+      home: {
+        'เช้า': [
+          { name: 'ข้าวโอ๊ตต้มนมถั่วเหลือง + ไข่ขาว 3 ฟอง', kcal: 330, protein: 27, fat: 8, carbs: 37, fiber: 6 },
+          { name: 'แซนด์วิชโฮลวีตอกไก่สับ + ผักสลัด', kcal: 350, protein: 31, fat: 9, carbs: 36, fiber: 5 },
+          { name: 'แพนเค้กข้าวโอ๊ตกล้วยหอม + โยเกิร์ต', kcal: 340, protein: 18, fat: 8, carbs: 48, fiber: 5 }
+        ],
+        'กลางวัน': [
+          { name: 'ข้าวกล้อง + ผัดบรอกโคลีกุ้งสดน้ำมันน้อย', kcal: 420, protein: 33, fat: 10, carbs: 49, fiber: 6 },
+          { name: 'สเต็กอกไก่พริกไทยดำ + มันหวานอบ 120g', kcal: 440, protein: 41, fat: 11, carbs: 44, fiber: 5 },
+          { name: 'ข้าวไรซ์เบอร์รี่ + แกงจืดเต้าหู้หมูสับตำลึง', kcal: 400, protein: 29, fat: 11, carbs: 46, fiber: 5 }
+        ],
+        'เย็น': [
+          { name: 'แซลมอนจี่กระทะ + หน่อไม้ฝรั่งลวก', kcal: 380, protein: 32, fat: 21, carbs: 14, fiber: 4 },
+          { name: 'ผัดผักรวมมิตรเต้าหู้ขาว + อกไก่', kcal: 320, protein: 30, fat: 11, carbs: 24, fiber: 6 },
+          { name: 'ซุปมะเขือเทศไก่ฉีก + ขนมปังปิ้ง 1 แผ่น', kcal: 300, protein: 26, fat: 7, carbs: 33, fiber: 4 }
+        ],
+        'ของว่าง': [
+          { name: 'เชียพุดดิ้งนมอัลมอนด์ + เบอร์รี', kcal: 170, protein: 6, fat: 9, carbs: 17, fiber: 7 },
+          { name: 'คอตเทจชีส / กรีกโยเกิร์ต + เมล็ดฟักทอง', kcal: 185, protein: 18, fat: 8, carbs: 9, fiber: 2 },
+          { name: 'แครอทแท่ง + ฮัมมูส 2 ช้อนโต๊ะ', kcal: 140, protein: 4, fat: 6, carbs: 18, fiber: 4 }
+        ]
+      },
+      budget: {
+        'เช้า': [
+          { name: 'ขนมปังโฮลวีตเซเว่น 2 แผ่น + ไข่ต้ม 2 ฟอง', kcal: 280, protein: 18, fat: 11, carbs: 27, fiber: 4 },
+          { name: 'นมโปรตีนสูง 1 ขวด + กล้วยหอม 1 ผล', kcal: 310, protein: 33, fat: 4, carbs: 35, fiber: 3 },
+          { name: 'แซนด์วิชทูน่า/ไข่ต้ม (แบ่งครึ่ง) + นมจืด', kcal: 295, protein: 20, fat: 10, carbs: 31, fiber: 2 }
+        ],
+        'กลางวัน': [
+          { name: 'ข้าวอกไก่กระเทียมพริกไทย (เซเว่น)', kcal: 380, protein: 35, fat: 8, carbs: 42, fiber: 3 },
+          { name: 'ข้าวไข่ข้นกุ้ง/ไก่ (ลดซอส) + ผักต้ม', kcal: 410, protein: 26, fat: 14, carbs: 45, fiber: 3 },
+          { name: 'เส้นหมี่ไก่ฉีกน้ำซุป + ไข่ต้ม 1 ฟอง', kcal: 360, protein: 29, fat: 8, carbs: 42, fiber: 3 }
+        ],
+        'เย็น': [
+          { name: 'อกไก่นุ่มพริกไทยดำ + สลัดผักน้ำใส', kcal: 290, protein: 34, fat: 7, carbs: 22, fiber: 4 },
+          { name: 'ต้มจับฉ่าย/ซุปผักเซเว่น + เต้าหู้ไข่', kcal: 240, protein: 16, fat: 8, carbs: 26, fiber: 5 },
+          { name: 'ปลาดอลลี่นึ่ง/ย่าง + ข้าวกล้องครึ่งกล่อง', kcal: 330, protein: 30, fat: 8, carbs: 34, fiber: 3 }
+        ],
+        'ของว่าง': [
+          { name: 'ถั่วลิสงอบเกลือ/อัลมอนด์ซองเล็ก', kcal: 160, protein: 6, fat: 13, carbs: 6, fiber: 2 },
+          { name: 'นมถั่วเหลืองดีน่า/โทฟุซัง สูตรน้ำตาลน้อย', kcal: 120, protein: 9, fat: 5, carbs: 10, fiber: 1 },
+          { name: 'ไข่ต้ม 2 ฟอง', kcal: 145, protein: 13, fat: 10, carbs: 1, fiber: 0 }
+        ]
+      }
+    };
+
+    let state = {
+      apiKey: '',
+      profile: {
+        name: 'โปรไฟล์ของฉัน',
+        prefix: 'โปรไฟล์ของ',
+        customLabel: '',
+        targetWeight: '',
+        notes: '',
+        code: '',
+        updatedAt: ''
+      },
+      settings: {
+        gender: 'male',
+        age: 28,
+        weight: 68,
+        height: 170,
+        activity: 1.375,
+        goalType: 'cut',
+        kcal: 1800,
+        protein: 120,
+        fat: 60,
+        carbs: 195
+      },
+      foods: [],
+      weights: {},
+      water: {},
+      fiber: {},
+      mealPlanHistory: {},
+      dailyTargets: {}
+    };
+
+    function getTodayStr() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function getProfileHeaderText() {
+      const p = state.profile || {};
+      const name = (p.name || 'โปรไฟล์ของฉัน').trim() || 'โปรไฟล์ของฉัน';
+      const code = (p.code || '').trim();
+      let banner = name;
+      if (p.prefix === 'custom' && (p.customLabel || '').trim()) {
+        banner = p.customLabel.trim();
+      } else if (p.prefix === 'แผนของ') {
+        banner = `แผนของ${name}`;
+      } else if (p.prefix === 'โปรไฟล์ของ') {
+        banner = name.startsWith('โปรไฟล์ของ') ? name : `โปรไฟล์ของ${name}`;
+      }
+      return code ? `${banner} • ${code}` : banner;
+    }
+
+    function renderProfileHeader() {
+      const label = getProfileHeaderText();
+      const headerEl = document.getElementById('header-profile');
+      if (headerEl) headerEl.textContent = label;
+      const countEl = document.getElementById('profile-days-count');
+      if (countEl) countEl.textContent = getRecordedDaysCount();
+      const savedEl = document.getElementById('profile-last-saved');
+      if (savedEl && state.profile?.updatedAt) {
+        savedEl.textContent = `อัปเดต ${state.profile.updatedAt}`;
+      }
+      const bannerPreview = document.getElementById('prof-preview-banner');
+      if (bannerPreview) bannerPreview.textContent = label;
+      const daysSummary = document.getElementById('prof-days-summary');
+      if (daysSummary) daysSummary.textContent = `${getRecordedDaysCount()} วัน`;
+      const notesPreview = document.getElementById('prof-notes-preview');
+      if (notesPreview) {
+        const targetW = state.profile?.targetWeight ? `เป้า ${state.profile.targetWeight} kg` : '';
+        const notes = (state.profile?.notes || '').trim();
+        notesPreview.textContent = [targetW, notes].filter(Boolean).join(' • ') || 'ยังไม่มีโน้ตเพิ่มเติม';
+      }
+    }
+
+    function renderProfileTab() {
+      const p = state.profile || {};
+      const prefix = p.prefix || 'โปรไฟล์ของ';
+      document.getElementById('prof-name').value = p.name || '';
+      document.getElementById('prof-prefix').value = prefix;
+      document.getElementById('prof-custom-label').value = p.customLabel || '';
+      document.getElementById('prof-custom-wrap').classList.toggle('hidden', prefix !== 'custom');
+      document.getElementById('prof-code').value = p.code || '';
+      document.getElementById('prof-target-weight').value = p.targetWeight || '';
+      document.getElementById('prof-notes').value = p.notes || '';
+      renderProfileHeader();
+    }
+
+    document.getElementById('prof-prefix').addEventListener('change', (e) => {
+      document.getElementById('prof-custom-wrap').classList.toggle('hidden', e.target.value !== 'custom');
+    });
+
+    document.getElementById('btn-save-profile-tab').addEventListener('click', () => {
+      const prefix = document.getElementById('prof-prefix').value || 'โปรไฟล์ของ';
+      state.profile = {
+        ...(state.profile || {}),
+        name: document.getElementById('prof-name').value.trim() || 'เคน',
+        prefix,
+        customLabel: document.getElementById('prof-custom-label').value.trim(),
+        code: document.getElementById('prof-code').value.trim(),
+        targetWeight: document.getElementById('prof-target-weight').value.trim(),
+        notes: document.getElementById('prof-notes').value.trim()
+      };
+      saveState();
+      renderProfileTab();
+      showToast(`อัปเดตหัวเว็บเป็น "${getProfileHeaderText()}" แล้ว`);
+    });
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'scan', 'coach', 'settings', 'profile'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden-tab', t !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-emerald-400', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'coach') renderCoach();
+      if (tabName === 'settings') renderSettings();
+      if (tabName === 'profile') renderProfileTab();
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatThaiDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return `${d.getDate()} ${months[d.getMonth()]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            profile: { ...state.profile, ...(parsed.profile || {}) },
+            settings: { ...state.settings, ...(parsed.settings || {}) },
+            mealPlanHistory: { ...(parsed.mealPlanHistory || {}) },
+            dailyTargets: { ...(parsed.dailyTargets || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('Load state failed:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        state.profile = {
+          ...(state.profile || {}),
+          updatedAt: new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderProfileHeader();
+      } catch (e) {
+        console.error('Save state failed:', e);
+      }
+    }
+
+    function getRecordedDaysCount() {
+      const daySet = new Set([
+        ...state.foods.map(f => f.date),
+        ...Object.keys(state.weights || {}),
+        ...Object.keys(state.water || {}),
+        ...Object.keys(state.fiber || {}),
+        ...Object.keys(state.mealPlanHistory || {}),
+        ...Object.keys(state.dailyTargets || {})
+      ]);
+      return daySet.size;
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Date navigation
+    document.getElementById('btn-prev-day').addEventListener('click', () => {
+      selectedDate = addDays(selectedDate, -1);
+      renderDashboard();
+    });
+    document.getElementById('btn-next-day').addEventListener('click', () => {
+      selectedDate = addDays(selectedDate, 1);
+      renderDashboard();
+    });
+    document.getElementById('btn-today').addEventListener('click', () => {
+      selectedDate = getTodayStr();
+      renderDashboard();
+    });
+
+    // =========================================================
+    // TAB 1: DASHBOARD
+    // =========================================================
+    function renderDashboard() {
+      const dayTarget = state.dailyTargets?.[selectedDate];
+      const goalCfgForDate = GOAL_CONFIGS[(dayTarget?.goalType || state.settings.goalType)] || GOAL_CONFIGS.cut;
+      const dateLabel = selectedDate === getTodayStr() ? `วันนี้ (${formatThaiDate(selectedDate)})` : formatThaiDate(selectedDate);
+      document.getElementById('header-date').textContent = dayTarget
+        ? `${dateLabel} • เป้า ${dayTarget.kcal.toLocaleString()} kcal`
+        : dateLabel;
+      renderProfileHeader();
+
+      const s = dayTarget ? { ...state.settings, ...dayTarget } : state.settings;
+      const dayFoods = state.foods.filter(f => f.date === selectedDate);
+      const kcal = Math.round(dayFoods.reduce((sum, f) => sum + Number(f.kcal || 0), 0));
+      const protein = Math.round(dayFoods.reduce((sum, f) => sum + Number(f.protein || 0), 0));
+      const fat = Math.round(dayFoods.reduce((sum, f) => sum + Number(f.fat || 0), 0));
+      const carbs = Math.round(dayFoods.reduce((sum, f) => sum + Number(f.carbs || 0), 0));
+
+      document.getElementById('kcal-eaten').textContent = kcal.toLocaleString();
+      document.getElementById('kcal-target').textContent = s.kcal.toLocaleString();
+      const diff = s.kcal - kcal;
+      const remEl = document.getElementById('kcal-remaining');
+      remEl.textContent = diff >= 0 ? `เหลืออีก ${diff.toLocaleString()} kcal` : `เกินเป้า ${Math.abs(diff).toLocaleString()} kcal`;
+      remEl.className = `text-[11px] font-medium mt-0.5 ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const kcalPct = Math.min(100, Math.round((kcal / (s.kcal || 1)) * 100));
+      document.getElementById('kcal-progress').style.width = `${kcalPct}%`;
+
+      // Goal badge
+      const goalCfg = goalCfgForDate;
+      document.getElementById('goal-badge').textContent = goalCfg.label;
+
+      // Macros
+      const updateMacro = (prefix, eaten, target) => {
+        const pct = Math.min(100, Math.round((eaten / (target || 1)) * 100));
+        document.getElementById(`${prefix}-eaten`).textContent = eaten;
+        document.getElementById(`${prefix}-target`).textContent = target;
+        document.getElementById(`${prefix}-pct`).textContent = `${pct}%`;
+        document.getElementById(`${prefix}-progress`).style.width = `${pct}%`;
+      };
+      updateMacro('p', protein, s.protein);
+      updateMacro('f', fat, s.fat);
+      updateMacro('c', carbs, s.carbs);
+
+      // Score
+      const pScore = Math.min(40, (protein / (s.protein || 1)) * 40);
+      const kScore = kcal === 0 ? 50 : Math.max(0, 60 - Math.abs(kcal - s.kcal) / (s.kcal || 1) * 60);
+      document.getElementById('daily-score').textContent = Math.min(100, Math.round(pScore + kScore));
+
+      // Water & Fiber
+      document.getElementById('water-ml').textContent = (state.water[selectedDate] || 0).toLocaleString();
+      document.getElementById('fiber-g').textContent = state.fiber[selectedDate] || 0;
+
+      // Render Meals
+      const container = document.getElementById('meals-container');
+      container.innerHTML = '';
+      MEAL_TYPES.forEach(meal => {
+        const items = dayFoods.filter(f => f.meal === meal);
+        const mealKcal = items.reduce((sum, i) => sum + Number(i.kcal || 0), 0);
+        const card = document.createElement('div');
+        card.className = 'card p-3.5 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">${MEAL_ICONS[meal]} มื้อ${meal}</span>
+            <span class="text-xs font-semibold text-emerald-400">${Math.round(mealKcal)} kcal</span>
+          </div>
+          ${items.length === 0
+            ? `<p class="text-[11px] text-zinc-500">ยังไม่มีรายการอาหาร</p>`
+            : `<div class="space-y-2">${items.map(item => `
+                <div class="flex items-center justify-between bg-surface-800/70 rounded-xl px-3 py-2 border border-surface-700/40">
+                  <div class="min-w-0 pr-2">
+                    <p class="text-xs font-medium text-white truncate">${escapeHtml(item.name)}</p>
+                    <p class="text-[10px] text-zinc-400">${Math.round(item.kcal)} kcal • P${item.protein} F${item.fat} C${item.carbs}</p>
+                  </div>
+                  <button onclick="deleteFood('${item.id}')" class="text-zinc-500 hover:text-rose-400 text-xs px-1.5 py-1">✕</button>
+                </div>`).join('')}
+              </div>`
+          }
+        `;
+        container.appendChild(card);
+      });
+
+      renderMacro7dChart();
+    }
+
+    function deleteFood(id) {
+      state.foods = state.foods.filter(f => f.id !== id);
+      saveState();
+      renderDashboard();
+      showToast('ลบรายการอาหารแล้ว');
+    }
+
+    document.getElementById('btn-add-water').addEventListener('click', () => {
+      state.water[selectedDate] = (state.water[selectedDate] || 0) + 250;
+      saveState();
+      renderDashboard();
+      showToast('เพิ่มน้ำดื่ม +250 ml');
+    });
+
+    document.getElementById('btn-add-fiber').addEventListener('click', () => {
+      state.fiber[selectedDate] = (state.fiber[selectedDate] || 0) + 5;
+      saveState();
+      renderDashboard();
+      showToast('เพิ่มใยอาหาร +5 g');
+    });
+
+    function renderMacro7dChart() {
+      const ctx = document.getElementById('macro7dChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      const dates = [];
+      for (let i = 6; i >= 0; i--) dates.push(addDays(getTodayStr(), -i));
+      const labels = dates.map(d => formatThaiDate(d).split(' ')[0]);
+      const pData = dates.map(d => Math.round(state.foods.filter(f => f.date === d).reduce((s, f) => s + Number(f.protein || 0), 0)));
+      const fData = dates.map(d => Math.round(state.foods.filter(f => f.date === d).reduce((s, f) => s + Number(f.fat || 0), 0)));
+      const cData = dates.map(d => Math.round(state.foods.filter(f => f.date === d).reduce((s, f) => s + Number(f.carbs || 0), 0)));
+
+      if (macro7dChart) macro7dChart.destroy();
+      macro7dChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'โปรตีน', data: pData, backgroundColor: '#38bdf8', borderRadius: 4 },
+            { label: 'ไขมัน', data: fData, backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'คาร์บ', data: cData, backgroundColor: '#10b981', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: '#26262e' } }
+          }
+        }
+      });
+    }
+
+    // =========================================================
+    // TAB 2: SCAN & GEMINI AI LOG
+    // =========================================================
+    document.getElementById('food-image-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        document.getElementById('food-image-preview').src = dataUrl;
+        document.getElementById('image-preview-wrap').classList.remove('hidden');
+        document.getElementById('image-placeholder').classList.add('hidden');
+        uploadedMime = file.type || 'image/jpeg';
+        uploadedBase64 = dataUrl.split(',')[1];
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-clear-scan').addEventListener('click', () => {
+      uploadedBase64 = null;
+      uploadedMime = null;
+      document.getElementById('food-image-input').value = '';
+      document.getElementById('food-text-input').value = '';
+      document.getElementById('image-preview-wrap').classList.add('hidden');
+      document.getElementById('image-placeholder').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-ai-analyze').addEventListener('click', async () => {
+      const textPrompt = document.getElementById('food-text-input').value.trim();
+      if (!uploadedBase64 && !textPrompt) {
+        showToast('กรุณาเลือกรูปอาหารหรือพิมพ์ชื่อเมนูก่อนครับ');
+        return;
+      }
+
+      const btn = document.getElementById('btn-ai-analyze');
+      const loading = document.getElementById('ai-loading');
+      btn.disabled = true;
+      loading.classList.remove('hidden');
+
+      try {
+        const apiKey = state.apiKey || '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const parts = [{
+          text: `คุณคือนักโภชนาการไทย ช่วยวิเคราะห์อาหารนี้และประมาณค่าโภชนาการต่อ 1 ที่/จาน ตอบกลับเป็น JSON เท่านั้น ${textPrompt ? 'รายละเอียดเพิ่มเติม: ' + textPrompt : ''}`
+        }];
+        if (uploadedBase64) {
+          parts.push({ inlineData: { mimeType: uploadedMime, data: uploadedBase64 } });
+        }
+
+        const payload = {
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                name: { type: 'STRING' },
+                kcal: { type: 'NUMBER' },
+                protein: { type: 'NUMBER' },
+                fat: { type: 'NUMBER' },
+                carbs: { type: 'NUMBER' }
+              },
+              required: ['name', 'kcal', 'protein', 'fat', 'carbs']
+            }
+          }
+        };
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(resultText);
+
+        document.getElementById('log-name').value = parsed.name || '';
+        document.getElementById('log-kcal').value = Math.round(parsed.kcal || 0);
+        document.getElementById('log-protein').value = Math.round((parsed.protein || 0) * 10) / 10;
+        document.getElementById('log-fat').value = Math.round((parsed.fat || 0) * 10) / 10;
+        document.getElementById('log-carbs').value = Math.round((parsed.carbs || 0) * 10) / 10;
+        showToast('วิเคราะห์เสร็จแล้ว! ตรวจสอบก่อนกดบันทึก');
+      } catch (err) {
+        console.error(err);
+        showToast('เรียก AI ไม่สำเร็จ (ลองตรวจสอบ API Key หรือกรอกเอง)');
+      } finally {
+        btn.disabled = false;
+        loading.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btn-save-food').addEventListener('click', () => {
+      const name = document.getElementById('log-name').value.trim();
+      const kcal = parseFloat(document.getElementById('log-kcal').value) || 0;
+      if (!name || kcal <= 0) {
+        showToast('กรุณากรอกชื่อเมนูและแคลอรี่ให้ครบครับ');
+        return;
+      }
+      state.foods.push({
+        id: 'f_' + Date.now(),
+        date: selectedDate,
+        meal: document.getElementById('log-meal').value,
+        name,
+        kcal: Math.round(kcal),
+        protein: Math.round((parseFloat(document.getElementById('log-protein').value) || 0) * 10) / 10,
+        fat: Math.round((parseFloat(document.getElementById('log-fat').value) || 0) * 10) / 10,
+        carbs: Math.round((parseFloat(document.getElementById('log-carbs').value) || 0) * 10) / 10
+      });
+      saveState();
+      document.getElementById('log-name').value = '';
+      document.getElementById('log-kcal').value = '';
+      document.getElementById('log-protein').value = '';
+      document.getElementById('log-fat').value = '';
+      document.getElementById('log-carbs').value = '';
+      showToast('บันทึกอาหารเรียบร้อย!');
+      switchTab('dashboard');
+    });
+
+    // =========================================================
+    // TAB 3: WEEKLY COACH
+    // =========================================================
+    document.getElementById('btn-save-weight').addEventListener('click', () => {
+      const w = parseFloat(document.getElementById('weight-input').value);
+      if (!w || w < 20 || w > 300) {
+        showToast('กรุณากรอกน้ำหนักให้ถูกต้องครับ');
+        return;
+      }
+      state.weights[selectedDate] = w;
+      state.settings.weight = w;
+      saveState();
+      renderCoach();
+      showToast(`บันทึกน้ำหนัก ${w} kg แล้ว`);
+    });
+
+    function renderCoach() {
+      document.getElementById('weight-input').value = state.weights[selectedDate] || state.settings.weight || '';
+
+      const dates = [];
+      for (let i = 6; i >= 0; i--) dates.push(addDays(getTodayStr(), -i));
+      const labels = dates.map(d => formatThaiDate(d).split(' ')[0]);
+      const dataPts = dates.map(d => state.weights[d] ?? null);
+      const validWeights = dataPts.filter(v => v !== null);
+
+      const avg = validWeights.length ? (validWeights.reduce((a, b) => a + b, 0) / validWeights.length) : null;
+      document.getElementById('weight-avg-badge').textContent = avg ? `เฉลี่ย ${avg.toFixed(1)} kg` : 'เฉลี่ย -- kg';
+
+      const ctx = document.getElementById('weightChart');
+      if (ctx && typeof Chart !== 'undefined') {
+        if (weightChart) weightChart.destroy();
+        weightChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'น้ำหนัก (kg)',
+              data: dataPts,
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.15)',
+              fill: true,
+              spanGaps: true,
+              tension: 0.35,
+              pointRadius: 4,
+              pointBackgroundColor: '#f59e0b'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: '#26262e' } }
+            }
+          }
+        });
+      }
+
+      // Coach logic
+      const summaryEl = document.getElementById('coach-summary-text');
+      const actionBox = document.getElementById('coach-action-box');
+      if (validWeights.length >= 2) {
+        const diff = validWeights[validWeights.length - 1] - validWeights[0];
+        const goal = state.settings.goalType;
+        coachRecKcal = state.settings.kcal;
+
+        if ((goal === 'cut' || goal === 'minicut') && diff >= 0) {
+          coachRecKcal = Math.max(1200, state.settings.kcal - 120);
+          summaryEl.textContent = `สัปดาห์นี้น้ำหนักเปลี่ยน ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg ซึ่งยังไม่ลดลงตามเป้า แนะนำปรับลดแคลอรี่ลงเล็กน้อย 120 kcal/วัน เพื่อไปต่อแบบยั่งยืนครับ`;
+          actionBox.classList.remove('hidden');
+        } else if (goal === 'bulk' && diff <= 0) {
+          coachRecKcal = state.settings.kcal + 150;
+          summaryEl.textContent = `สัปดาห์นี้น้ำหนักเปลี่ยน ${diff.toFixed(1)} kg แนะนำเพิ่มแคลอรี่อีก 150 kcal/วัน เพื่อช่วยสร้างกล้ามเนื้อครับ`;
+          actionBox.classList.remove('hidden');
+        } else if (goal === 'recomp') {
+          summaryEl.textContent = `โหมด Body Recomp: น้ำหนักเปลี่ยน ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg เน้นดูสัดส่วนและแรงยกเป็นหลัก แนะนำคงเป้า ${state.settings.kcal.toLocaleString()} kcal/วัน และเน้นโปรตีนให้ถึงครับ`;
+          actionBox.classList.add('hidden');
+        } else {
+          summaryEl.textContent = `เยี่ยมมาก! น้ำหนักเปลี่ยน ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg เป็นไปตามเป้าหมาย แนะนำคงเป้า ${state.settings.kcal.toLocaleString()} kcal/วัน ต่อไปครับ`;
+          actionBox.classList.add('hidden');
+        }
+        document.getElementById('coach-rec-kcal').textContent = `${coachRecKcal.toLocaleString()} kcal`;
+      } else {
+        summaryEl.textContent = 'บันทึกน้ำหนักอย่างน้อย 2 วันในสัปดาห์นี้ เพื่อให้ระบบคำนวณแนวโน้มและแนะนำการปรับแคลอรี่อัตโนมัติครับ';
+        actionBox.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('btn-apply-coach').addEventListener('click', () => {
+      if (!coachRecKcal) return;
+      state.settings.kcal = coachRecKcal;
+      saveState();
+      renderDashboard();
+      renderCoach();
+      showToast(`อัปเดตเป้าหมายเป็น ${coachRecKcal.toLocaleString()} kcal แล้ว`);
+    });
+
+    // =========================================================
+    // TAB 4: CALCULATOR, MEAL PLANNER & SETTINGS
+    // =========================================================
+    function renderMealPresets() {
+      const container = document.getElementById('meal-presets-container');
+      if (!container) return;
+
+      container.innerHTML = MEAL_TYPES.map(meal => {
+        const items = MEAL_PRESETS[meal] || [];
+        return `
+          <div class="bg-surface-900/70 border border-surface-700/60 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">${MEAL_ICONS[meal]} มื้อ${meal}</span>
+              <span class="text-[10px] text-zinc-400">${items.length} ทางเลือก</span>
+            </div>
+            <div class="space-y-1.5">
+              ${items.map(item => `
+                <div class="bg-surface-850/90 border border-surface-700/50 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[9px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold">${escapeHtml(item.tag)}</span>
+                      <p class="text-xs font-medium text-white truncate">${escapeHtml(item.name)}</p>
+                    </div>
+                    <p class="text-[10px] text-zinc-400 mt-0.5">
+                      ${item.kcal} kcal • P${item.protein}g • C${item.carbs}g • F${item.fat}g • ใยอาหาร ${item.fiber}g
+                    </p>
+                  </div>
+                  <button onclick="addPresetMeal('${meal}', '${item.id}')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-surface-950 text-[10px] font-bold transition active:scale-95">
+                    + เพิ่ม
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addPresetMeal(meal, presetId) {
+      const items = MEAL_PRESETS[meal] || [];
+      const item = items.find(p => p.id === presetId);
+      if (!item) return;
+
+      state.foods.push({
+        id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date: selectedDate,
+        meal,
+        name: item.name,
+        kcal: item.kcal,
+        protein: item.protein,
+        fat: item.fat,
+        carbs: item.carbs
+      });
+
+      if (item.fiber) {
+        state.fiber[selectedDate] = Math.round(((state.fiber[selectedDate] || 0) + item.fiber) * 10) / 10;
+      }
+
+      saveState();
+      renderDashboard();
+      showToast(`เพิ่ม "${item.name}" ลงมื้อ${meal}แล้ว (+ใยอาหาร ${item.fiber || 0}g)`);
+    }
+
+    function renderSettings() {
+      const s = state.settings;
+      document.getElementById('profile-name').value = state.profile?.name || '';
+      document.getElementById('profile-code').value = state.profile?.code || '';
+      renderProfileHeader();
+      document.getElementById('calc-gender').value = s.gender || 'male';
+      document.getElementById('calc-age').value = s.age || 28;
+      document.getElementById('calc-weight').value = s.weight || 68;
+      document.getElementById('calc-height').value = s.height || 170;
+      document.getElementById('calc-activity').value = s.activity || 1.375;
+      document.getElementById('calc-goal').value = s.goalType || 'cut';
+      document.getElementById('api-key-input').value = state.apiKey || '';
+      setSituationUI(selectedSituation);
+      previewCalc();
+      restoreMealPlanForDate();
+    }
+
+    function computePlanFromInputs() {
+      const gender = document.getElementById('calc-gender').value || 'male';
+      const age = Math.max(10, Math.min(120, parseFloat(document.getElementById('calc-age').value) || 28));
+      const weight = Math.max(25, Math.min(300, parseFloat(document.getElementById('calc-weight').value) || 68));
+      const height = Math.max(100, Math.min(250, parseFloat(document.getElementById('calc-height').value) || 170));
+      const activity = parseFloat(document.getElementById('calc-activity').value) || 1.375;
+      const goalType = document.getElementById('calc-goal').value || 'cut';
+      const goalCfg = GOAL_CONFIGS[goalType] || GOAL_CONFIGS.cut;
+
+      // Mifflin-St Jeor BMR
+      const baseBmr = (10 * weight) + (6.25 * height) - (5 * age);
+      const bmr = Math.round(gender === 'female' ? baseBmr - 161 : baseBmr + 5);
+      const tdee = Math.round(bmr * activity);
+
+      // Target kcal with floor above BMR for safety
+      const rawKcal = tdee + (goalCfg.kcalAdj || 0);
+      const kcal = Math.max(bmr, Math.round(rawKcal / 10) * 10);
+
+      // Macro targets based on goal
+      const protein = Math.round(weight * (goalCfg.pPerKg || 1.8));
+      const fat = Math.max(35, Math.round(weight * (goalCfg.fPerKg || 0.75)));
+      const remainingKcal = Math.max(200, kcal - (protein * 4) - (fat * 9));
+      const carbs = Math.round(remainingKcal / 4);
+
+      return { gender, age, weight, height, activity, goalType, bmr, tdee, kcal, protein, fat, carbs };
+    }
+
+    function previewCalc() {
+      const plan = computePlanFromInputs();
+      const goalCfg = GOAL_CONFIGS[plan.goalType] || GOAL_CONFIGS.cut;
+      document.getElementById('goal-desc-text').textContent = goalCfg.desc || '';
+      const warnEl = document.getElementById('goal-warning-text');
+      if (warnEl) warnEl.classList.toggle('hidden', !goalCfg.warning);
+
+      document.getElementById('res-bmr').textContent = `${plan.bmr.toLocaleString()} kcal`;
+      document.getElementById('res-tdee').textContent = `${plan.tdee.toLocaleString()} kcal`;
+      document.getElementById('res-target-kcal').textContent = `${plan.kcal.toLocaleString()} kcal`;
+      document.getElementById('res-p').textContent = plan.protein;
+      document.getElementById('res-f').textContent = plan.fat;
+      document.getElementById('res-c').textContent = plan.carbs;
+    }
+
+    ['calc-gender', 'calc-age', 'calc-weight', 'calc-height', 'calc-activity', 'calc-goal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', previewCalc);
+        el.addEventListener('change', previewCalc);
+      }
+    });
+
+    ['profile-name', 'profile-code'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('change', () => {
+          state.profile = {
+            ...(state.profile || {}),
+            name: document.getElementById('profile-name').value.trim() || 'โปรไฟล์ของฉัน',
+            code: document.getElementById('profile-code').value.trim()
+          };
+          saveState();
+          showToast('บันทึกโปรไฟล์ของฉันแล้ว');
+        });
+      }
+    });
+
+    document.getElementById('btn-calculate-plan').addEventListener('click', () => {
+      const plan = computePlanFromInputs();
+      state.settings = {
+        ...state.settings,
+        gender: plan.gender,
+        age: plan.age,
+        weight: plan.weight,
+        height: plan.height,
+        activity: plan.activity,
+        goalType: plan.goalType,
+        kcal: plan.kcal,
+        protein: plan.protein,
+        fat: plan.fat,
+        carbs: plan.carbs
+      };
+      state.dailyTargets[selectedDate] = {
+        goalType: plan.goalType,
+        kcal: plan.kcal,
+        protein: plan.protein,
+        fat: plan.fat,
+        carbs: plan.carbs
+      };
+      state.weights[selectedDate] = plan.weight;
+      saveState();
+      previewCalc();
+      renderDashboard();
+      showToast(`บันทึกแผนของ ${formatThaiDate(selectedDate)} (${plan.kcal.toLocaleString()} kcal) แล้ว`);
+    });
+    // API Key & Backup/Restore & Export & Reset
+    document.getElementById('btn-save-apikey').addEventListener('click', () => {
+      state.apiKey = document.getElementById('api-key-input').value.trim();
+      saveState();
+      showToast('บันทึก Gemini API Key แล้ว');
+    });
+
+    document.getElementById('btn-export-backup').addEventListener('click', () => {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = (state.profile?.name || 'profile').replace(/[^a-zA-Z0-9ก-๙_-]+/g, '_');
+      a.href = url;
+      a.download = `kumkal-${slug}-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('สำรองไฟล์โปรไฟล์ JSON เรียบร้อย');
+    });
+
+    document.getElementById('import-backup-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || '{}'));
+          const incoming = parsed.data || parsed;
+          if (!incoming || typeof incoming !== 'object' || !incoming.settings) {
+            throw new Error('Invalid backup format');
+          }
+          state = {
+            ...state,
+            ...incoming,
+            profile: { ...state.profile, ...(incoming.profile || {}) },
+            settings: { ...state.settings, ...(incoming.settings || {}) },
+            mealPlanHistory: { ...(incoming.mealPlanHistory || {}) },
+            dailyTargets: { ...(incoming.dailyTargets || {}) }
+          };
+          saveState();
+          renderDashboard();
+          renderSettings();
+          showToast('กู้คืนโปรไฟล์และแผนย้อนหลังสำเร็จ!');
+        } catch (err) {
+          console.error(err);
+          showToast('ไฟล์สำรองไม่ถูกต้องหรือไม่สามารถอ่านได้');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function setSituationUI(sit) {
+      selectedSituation = SITUATION_CONFIGS[sit] ? sit : 'rush';
+      document.querySelectorAll('.sit-btn').forEach(btn => {
+        const active = btn.dataset.situation === selectedSituation;
+        btn.classList.toggle('border-violet-500', active);
+        btn.classList.toggle('bg-violet-500/20', active);
+        btn.classList.toggle('text-violet-200', active);
+        btn.classList.toggle('border-surface-700', !active);
+        btn.classList.toggle('bg-surface-850', !active);
+        btn.classList.toggle('text-zinc-300', !active);
+      });
+    }
+
+    document.querySelectorAll('.sit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setSituationUI(btn.dataset.situation);
+        showToast(`เลือกสถานการณ์: ${SITUATION_CONFIGS[selectedSituation].label}`);
+      });
+    });
+    // Gemini 1-Day Meal Plan (Per-meal 3-4 options + Situation + History + Fallback)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeMealPlan(rawList) {
+      const grouped = { 'เช้า': [], 'กลางวัน': [], 'เย็น': [], 'ของว่าง': [] };
+      if (Array.isArray(rawList)) {
+        rawList.forEach(item => {
+          const meal = MEAL_TYPES.find(m => (item.meal || '').includes(m)) || 'ของว่าง';
+          if (grouped[meal].length < 4) {
+            grouped[meal].push({
+              meal,
+              name: String(item.name || 'เมนูแนะนำ'),
+              kcal: Math.round(Number(item.kcal) || 0),
+              protein: Math.round((Number(item.protein) || 0) * 10) / 10,
+              fat: Math.round((Number(item.fat) || 0) * 10) / 10,
+              carbs: Math.round((Number(item.carbs) || 0) * 10) / 10,
+              fiber: Math.round((Number(item.fiber) || 2) * 10) / 10
+            });
+          }
+        });
+      }
+      // Guarantee 3-4 options per meal with fallback bank
+      const bank = FALLBACK_MEAL_BANK[selectedSituation] || FALLBACK_MEAL_BANK.rush;
+      MEAL_TYPES.forEach(meal => {
+        const pool = shuffleArray(bank[meal] || []);
+        while (grouped[meal].length < 3) {
+          const candidate = pool[grouped[meal].length % pool.length];
+          grouped[meal].push({ meal, ...candidate });
+        }
+      });
+      return grouped;
+    }
+
+    function buildFallbackMealPlan(variationNonce = '') {
+      const bank = FALLBACK_MEAL_BANK[selectedSituation] || FALLBACK_MEAL_BANK.rush;
+      const grouped = {};
+      MEAL_TYPES.forEach(meal => {
+        const picked = shuffleArray(bank[meal] || []).slice(0, 3).map(item => ({
+          meal,
+          ...item,
+          name: variationNonce ? `${item.name}` : item.name
+        }));
+        grouped[meal] = picked;
+      });
+      return grouped;
+    }
+
+    function renderMealPlanGrouped(grouped, meta = {}) {
+      generatedMealPlanByMeal = grouped;
+      const metaEl = document.getElementById('plan-meta');
+      const resultsEl = document.getElementById('meal-plan-results');
+
+      if (!grouped || !Object.keys(grouped).length) {
+        metaEl.classList.add('hidden');
+        resultsEl.innerHTML = '';
+        return;
+      }
+
+      metaEl.classList.remove('hidden');
+      document.getElementById('plan-source-badge').textContent =
+        `แหล่งที่มา: ${meta.source === 'gemini' ? 'Gemini AI (คิดใหม่)' : 'คลังสำรองในเครื่อง'} • ${SITUATION_CONFIGS[meta.situation || selectedSituation]?.label || ''}`;
+      document.getElementById('plan-updated-at').textContent = meta.updatedAt || '';
+
+      resultsEl.innerHTML = MEAL_TYPES.map(meal => {
+        const items = grouped[meal] || [];
+        return `
+          <div class="bg-surface-900/90 border border-surface-700/80 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">${MEAL_ICONS[meal]} มื้อ${meal} (${items.length} เมนู)</span>
+              <button type="button" onclick="addWholeMealPlan('${meal}')" class="px-2.5 py-1 rounded-xl bg-violet-500/20 text-violet-300 hover:bg-violet-500 hover:text-white text-[10px] font-bold transition">
+                + เพิ่มทั้งมื้อ
+              </button>
+            </div>
+            <div class="space-y-1.5">
+              ${items.map((item, idx) => `
+                <div class="bg-surface-850 border border-surface-700/60 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-medium text-white truncate">${escapeHtml(item.name)}</p>
+                    <p class="text-[10px] text-zinc-400">
+                      ${Math.round(item.kcal)} kcal • P${item.protein}g F${item.fat}g C${item.carbs}g • ใยอาหาร ${item.fiber || 0}g
+                    </p>
+                  </div>
+                  <button type="button" onclick="addPlannedMeal('${meal}', ${idx})" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-surface-950 text-[10px] font-bold transition">
+                    + บันทึก
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function restoreMealPlanForDate() {
+      const saved = state.mealPlanHistory?.[selectedDate];
+      if (saved && saved.meals) {
+        selectedSituation = saved.situation || selectedSituation;
+        setSituationUI(selectedSituation);
+        renderMealPlanGrouped(saved.meals, saved);
+      } else {
+        renderMealPlanGrouped({}, {});
+      }
+    }
+
+    async function generateMealPlan(isRegen = false) {
+      const genBtn = document.getElementById('btn-generate-meal-plan');
+      const regenBtn = document.getElementById('btn-regen-meal-plan');
+      const loading = document.getElementById('plan-loading');
+      const loadingText = document.getElementById('plan-loading-text');
+
+      genBtn.disabled = true;
+      regenBtn.disabled = true;
+      loading.classList.remove('hidden');
+      loadingText.textContent = isRegen
+        ? 'กำลังสลับและคิดแผนอาหารไทยชุดใหม่...'
+        : 'กำลังให้ Gemini คิดแผนใหม่ตามสถานการณ์...';
+
+      const s = state.settings;
+      const cfg = GOAL_CONFIGS[s.goalType] || GOAL_CONFIGS.cut;
+      const sitCfg = SITUATION_CONFIGS[selectedSituation] || SITUATION_CONFIGS.rush;
+      const nonce = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+      try {
+        const apiKey = state.apiKey || '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [{
+            role: 'user',
+            parts: [{
+              text: `คุณคือนักโภชนาการไทย ช่วยคิดแผนอาหารไทย 1 วันแบบใหม่ (รหัสสุ่ม: ${nonce}) แยกเป็น 4 มื้อ: เช้า, กลางวัน, เย็น, ของว่าง โดยแต่ละมื้อให้มี 3-4 เมนูทางเลือก
+เป้าหมาย: "${cfg.fullName}" (${cfg.desc})
+เป้าสารอาหารรวมต่อวัน: ${s.kcal} kcal, โปรตีน ${s.protein}g, ไขมัน ${s.fat}g, คาร์บ ${s.carbs}g
+สถานการณ์: "${sitCfg.label}" — ${sitCfg.promptHint}
+ห้ามซ้ำกับชุดเดิม ตอบเป็น JSON array เท่านั้น แต่ละรายการต้องมี meal, name, kcal, protein, fat, carbs, fiber`
+            }]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  meal: { type: 'STRING' },
+                  name: { type: 'STRING' },
+                  kcal: { type: 'NUMBER' },
+                  protein: { type: 'NUMBER' },
+                  fat: { type: 'NUMBER' },
+                  carbs: { type: 'NUMBER' },
+                  fiber: { type: 'NUMBER' }
+                },
+                required: ['meal', 'name', 'kcal', 'protein', 'fat', 'carbs', 'fiber']
+              }
+            }
+          }
+        };
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const parsed = JSON.parse(rawText);
+        const grouped = normalizeMealPlan(parsed);
+
+        const record = {
+          situation: selectedSituation,
+          source: 'gemini',
+          updatedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+          meals: grouped
+        };
+        state.mealPlanHistory[selectedDate] = record;
+        saveState();
+        renderMealPlanGrouped(grouped, record);
+        showToast(isRegen ? 'สลับเมนูชุดใหม่จาก Gemini แล้ว!' : 'จัดแผนอาหารไทย 1 วันเสร็จแล้ว!');
+      } catch (err) {
+        console.warn('Gemini meal plan fallback:', err);
+        const fallbackGrouped = buildFallbackMealPlan(nonce);
+        const record = {
+          situation: selectedSituation,
+          source: 'fallback',
+          updatedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+          meals: fallbackGrouped
+        };
+        state.mealPlanHistory[selectedDate] = record;
+        saveState();
+        renderMealPlanGrouped(fallbackGrouped, record);
+        showToast('API ขัดข้องหรือโควตาเต็ม — ใช้แผนสำรองในเครื่องแทน');
+      } finally {
+        genBtn.disabled = false;
+        regenBtn.disabled = false;
+        loading.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('btn-generate-meal-plan').addEventListener('click', () => generateMealPlan(false));
+    document.getElementById('btn-regen-meal-plan').addEventListener('click', () => generateMealPlan(true));
+
+    function appendFoodEntry(item, mealName, suffix = '') {
+      const meal = MEAL_TYPES.includes(mealName) ? mealName : 'ของว่าง';
+      const fiberVal = Math.round((Number(item.fiber) || 0) * 10) / 10;
+      state.foods.push({
+        id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + suffix,
+        date: selectedDate,
+        meal,
+        name: item.name,
+        kcal: Math.round(Number(item.kcal) || 0),
+        protein: Math.round((Number(item.protein) || 0) * 10) / 10,
+        fat: Math.round((Number(item.fat) || 0) * 10) / 10,
+        carbs: Math.round((Number(item.carbs) || 0) * 10) / 10,
+        fiber: fiberVal
+      });
+      if (fiberVal > 0) {
+        state.fiber[selectedDate] = Math.round(((state.fiber[selectedDate] || 0) + fiberVal) * 10) / 10;
+      }
+    }
+
+    function addPlannedMeal(meal, idx) {
+      const item = generatedMealPlanByMeal?.[meal]?.[idx];
+      if (!item) return;
+      appendFoodEntry(item, meal, `_${idx}`);
+      saveState();
+      renderDashboard();
+      showToast(`เพิ่ม "${item.name}" ลงมื้อ${meal}แล้ว`);
+    }
+
+    function addWholeMealPlan(meal) {
+      const items = generatedMealPlanByMeal?.[meal] || [];
+      if (!items.length) return;
+      items.forEach((item, idx) => appendFoodEntry(item, meal, `_all_${idx}`));
+      saveState();
+      renderDashboard();
+      showToast(`เพิ่มทั้งมื้อ${meal} (${items.length} เมนู) พร้อมใยอาหารแล้ว`);
+    }
+
+    // API Key & Export & Reset
+    document.getElementById('btn-save-apikey').addEventListener('click', () => {
+      state.apiKey = document.getElementById('api-key-input').value.trim();
+      saveState();
+      showToast('บันทึก Gemini API Key แล้ว');
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [['date', 'meal', 'name', 'kcal', 'protein', 'fat', 'carbs']];
+      state.foods.forEach(f => rows.push([f.date, f.meal, `"${String(f.name).replace(/"/g, '""')}"`, f.kcal, f.protein, f.fat, f.carbs]));
+      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kumkal-log-${getTodayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV เรียบร้อย');
+    });
+
+    document.getElementById('btn-open-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        apiKey: '',
+        profile: { name: 'โปรไฟล์ของฉัน', prefix: 'โปรไฟล์ของ', customLabel: '', targetWeight: '', notes: '', code: '', updatedAt: '' },
+        settings: { gender: 'male', age: 28, weight: 68, height: 170, activity: 1.375, goalType: 'cut', kcal: 1800, protein: 120, fat: 60, carbs: 195 },
+        foods: [], weights: {}, water: {}, fiber: {}, mealPlanHistory: {}, dailyTargets: {}
+      };
+      document.getElementById('reset-modal').classList.add('hidden');
+      renderDashboard();
+      renderSettings();
+      renderProfileTab();
+      showToast('รีเซ็ตข้อมูลทั้งหมดแล้ว');
+    });
+
+    // Init App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderProfileHeader();
+      renderDashboard();
+      renderMealPresets();
+    });
+  </script>
+</body>
+</html>
