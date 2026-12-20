@@ -381,7 +381,6 @@
         </div>
         <p id="coach-rule-advice" class="text-xs text-zinc-300 leading-relaxed bg-surface-900 rounded-xl p-3 border border-surface-700/60"></p>
         <div class="flex items-center gap-2">
-          <button id="btn-apply-coach-kcal" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-500 text-surface-950 text-xs font-bold">ใช้ค่านี้</button>
           <button id="btn-ai-coach-analyze" type="button" class="flex-1 py-2 rounded-xl bg-violet-500/20 border border-violet-500/40 text-violet-200 text-xs font-bold disabled:opacity-50">✨ ให้ AI ช่วยวิเคราะห์แนวโน้ม</button>
         </div>
         <div id="coach-ai-result" class="hidden text-xs text-zinc-200 leading-relaxed bg-surface-900/90 border border-violet-500/30 rounded-xl p-3 whitespace-pre-line"></div>
@@ -1424,32 +1423,21 @@
       document.getElementById('coach-adherence-badge').textContent = `ตรงเป้า ${onTargetDays}/${coachRangeDays} วัน`;
 
       const wEntries = d7.map(d => state.weights[d]).filter(v => typeof v === 'number');
-      const applyBtn = document.getElementById('btn-apply-coach-kcal');
       const adviceEl = document.getElementById('coach-rule-advice');
       if (wEntries.length >= 2) {
         const diff = wEntries[wEntries.length - 1] - wEntries[0];
         if (diff >= 0 && state.settings.goalType !== 'bulk') {
           coachRecKcal = Math.max(1300, (state.settings.kcal || 1800) - 120);
-          adviceEl.textContent = `น้ำหนัก 7 วันล่าสุดเปลี่ยน ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg แนะนำปรับเป้าเป็น ${coachRecKcal.toLocaleString()} kcal/วัน`;
-          applyBtn.classList.remove('hidden');
+          adviceEl.textContent = `น้ำหนัก 7 วันล่าสุดเปลี่ยน ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg แนะนำพิจารณาปรับเป้าเป็น ${coachRecKcal.toLocaleString()} kcal/วัน (ไปปรับเองได้ที่แท็บ แผน/ตั้งค่า)`;
         } else {
           coachRecKcal = null;
           adviceEl.textContent = `แนวโน้มน้ำหนักดีมาก (${diff.toFixed(1)} kg) แนะนำคงเป้าหมายเดิมไว้`;
-          applyBtn.classList.add('hidden');
         }
       } else {
         coachRecKcal = null;
         adviceEl.textContent = 'บันทึกน้ำหนักอย่างน้อย 2 วันใน 7 วันล่าสุด เพื่อให้โค้ชประเมินแนวโน้มอัตโนมัติ';
-        applyBtn.classList.add('hidden');
       }
     }
-
-    document.getElementById('btn-apply-coach-kcal').addEventListener('click', () => {
-      if (!coachRecKcal) return;
-      state.settings.kcal = coachRecKcal;
-      saveState(); renderDashboard(); renderCoach();
-      showToast(`อัปเดตเป้าหมายเป็น ${coachRecKcal.toLocaleString()} kcal แล้ว`);
-    });
 
     document.getElementById('btn-ai-coach-analyze').addEventListener('click', async () => {
       const apiKey = (state.apiKey || '').trim();
