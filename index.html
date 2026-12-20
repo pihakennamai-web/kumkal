@@ -1,4 +1,7 @@
-<title>AntiFat By Kenjiro — ติดตามแคลอรี่ & โค้ชโภชนาการ</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AntiFat By Kenjiro — ติดตามแคลอรี่ & โค้ชโภชนาการ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -13,7 +16,7 @@
             brand: ['"Space Grotesk"', '"Noto Sans Thai"', 'sans-serif']
           },
           colors: {
-            surface: { 950: '#131b2b', 900: '#1a253a', 850: '#22304a', 800: '#2b3c5b', 700: '#41567d' }
+            surface: { 950: '#f1f5f9', 900: '#e2e8f0', 850: '#f8fafc', 800: '#eef2f6', 700: '#cbd5e1' }
           }
         }
       }
@@ -22,49 +25,62 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; background: radial-gradient(circle at top, #223552 0%, #151e30 56%, #0f1624 100%); color: #f8fafc; font-family: 'Noto Sans Thai', 'Inter', sans-serif; overflow-x: hidden; }
-    .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; background-color: rgba(20, 29, 46, 0.78); padding-bottom: 88px; }
-    .card { background: linear-gradient(180deg, rgba(38, 53, 80, 0.94) 0%, rgba(26, 37, 58, 0.96) 100%); border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 20px; box-shadow: 0 12px 26px -14px rgba(2, 6, 23, 0.65); }
+    html, body { margin: 0; padding: 0; width: 100%; background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 55%, #e6edf5 100%); color: #020617; font-family: 'Noto Sans Thai', 'Inter', sans-serif; overflow-x: hidden; }
+    .app-shell { width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh; background-color: rgba(255, 255, 255, 0.85); padding-bottom: 88px; }
+    .card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #cbd5e1; border-radius: 20px; box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.18); color: #020617; }
+    .card .text-white { color: #020617 !important; }
+    .card .text-zinc-200, .card .text-zinc-300 { color: #1e293b !important; }
+    .card .text-zinc-400 { color: #334155 !important; }
+    .card .text-zinc-500 { color: #475569 !important; }
+    .card .text-emerald-400, .card .text-emerald-300 { color: #047857 !important; }
+    .card .text-sky-400, .card .text-sky-300 { color: #0369a1 !important; }
+    .card .text-amber-400, .card .text-amber-300 { color: #b45309 !important; }
+    .card .text-pink-400 { color: #be185d !important; }
+    .card .text-orange-400 { color: #c2410c !important; }
+    .card .text-rose-400 { color: #be123c !important; }
+    .card .text-violet-200, .card .text-violet-300, .card .text-violet-400 { color: #5b21b6 !important; }
+    .card input, .card select, .card textarea { color: #020617 !important; background-color: #ffffff !important; border-color: #94a3b8 !important; }
+    .card input::placeholder, .card textarea::placeholder { color: #64748b !important; }
     .brand-title { font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
     .hidden-tab { display: none !important; }
     @keyframes fadeSlideUp { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .toast-anim { animation: fadeSlideUp 0.25s ease-out forwards; }
   </style>
 </head>
-<body class="bg-surface-950 text-slate-100 antialiased">
+<body class="bg-surface-950 text-slate-900 antialiased">
   <div class="app-shell px-4 pt-4">
     <!-- Top Header -->
     <header class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-11 h-11 shrink-0 flex items-center justify-center">
           <!-- Frameless running cat SVG logo (no box, no green background) -->
-          <svg class="w-10 h-10 text-emerald-300 drop-shadow-[0_4px_10px_rgba(52,211,153,0.35)]" viewBox="0 0 48 36" fill="none" aria-hidden="true">
+          <svg class="w-10 h-10 text-emerald-600 drop-shadow-[0_3px_8px_rgba(5,150,105,0.22)]" viewBox="0 0 48 36" fill="none" aria-hidden="true">
             <path d="M5 23C8.5 22.5 11 20 13.5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
             <path d="M13 19.5C15.5 15.5 21.5 14.5 27.5 16.5C31.5 17.8 34.5 15.5 36.5 13.5" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="38.5" cy="12" r="5.6" fill="currentColor"/>
             <path d="M35.2 8.2L34.2 3.2L38.4 6.6" fill="currentColor"/>
             <path d="M40.6 7.1L43.5 3.6L43.4 8.8" fill="currentColor"/>
-            <circle cx="39.8" cy="11.4" r="1.1" fill="#131b2b"/>
+            <circle cx="39.8" cy="11.4" r="1.1" fill="#ffffff"/>
             <path d="M43.2 12.8L45.5 13.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M16.5 21.5L11.5 27.5L8.5 27.5" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M22 21.5L26.5 27L24 30.5" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M31.5 18.2L37.5 22.5L41.5 21.5" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M28.5 18.8L32.5 24.5L36 25" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16.5 21.5L11.5 27.5L8.5 27.5" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 21.5L26.5 27L24 30.5" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M31.5 18.2L37.5 22.5L41.5 21.5" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M28.5 18.8L32.5 24.5L36 25" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-baseline gap-1.5 min-w-0">
-            <h1 class="brand-title text-lg font-extrabold leading-tight text-white tracking-tight">AntiFat</h1>
-            <span class="text-[11px] font-medium text-emerald-300/95 truncate">By Kenjiro</span>
+            <h1 class="brand-title text-lg font-extrabold leading-tight text-slate-900 tracking-tight">AntiFat</h1>
+            <span class="text-[11px] font-semibold text-emerald-700 truncate">By Kenjiro</span>
           </div>
-          <p id="header-date" class="text-[11px] text-slate-300 truncate">วันนี้</p>
-          <p id="header-profile" class="text-[10px] text-emerald-400 truncate">โปรไฟล์ของฉัน</p>
+          <p id="header-date" class="text-[11px] text-slate-600 truncate">วันนี้</p>
+          <p id="header-profile" class="text-[10px] text-emerald-700 font-medium truncate">โปรไฟล์ของฉัน</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-prev-day" type="button" class="w-8 h-8 rounded-xl bg-surface-850 border border-slate-600/50 text-slate-200 flex items-center justify-center text-sm active:scale-95">‹</button>
-        <button id="btn-today" type="button" class="px-2.5 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-[11px] font-semibold text-emerald-300 active:scale-95">วันนี้</button>
-        <button id="btn-next-day" type="button" class="w-8 h-8 rounded-xl bg-surface-850 border border-slate-600/50 text-slate-200 flex items-center justify-center text-sm active:scale-95">›</button>
+        <button id="btn-prev-day" type="button" class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-slate-700 flex items-center justify-center text-sm active:scale-95">‹</button>
+        <button id="btn-today" type="button" class="px-2.5 h-8 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px] font-semibold text-emerald-700 active:scale-95">วันนี้</button>
+        <button id="btn-next-day" type="button" class="w-8 h-8 rounded-xl bg-white border border-slate-300 text-slate-700 flex items-center justify-center text-sm active:scale-95">›</button>
       </div>
     </header>
 
@@ -535,25 +551,25 @@
   </div>
 
   <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-surface-900/95 backdrop-blur-lg border-t border-surface-800">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200">
     <div class="max-w-[480px] mx-auto grid grid-cols-5 px-1.5 py-2">
-      <button data-tab="dashboard" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-emerald-400">
+      <button data-tab="dashboard" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-emerald-600">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="text-[10px] font-semibold">หน้าหลัก</span>
       </button>
-      <button data-tab="scan" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-zinc-400">
+      <button data-tab="scan" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span class="text-[10px] font-medium">บันทึก/AI</span>
       </button>
-      <button data-tab="coach" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-zinc-400">
+      <button data-tab="coach" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
         <span class="text-[10px] font-medium">โค้ช</span>
       </button>
-      <button data-tab="settings" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-zinc-400">
+      <button data-tab="settings" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
         <span class="text-[10px] font-medium">แผน/ตั้งค่า</span>
       </button>
-      <button data-tab="profile" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-zinc-400">
+      <button data-tab="profile" type="button" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-2xl text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
         <span class="text-[10px] font-medium">โปรไฟล์</span>
       </button>
@@ -573,7 +589,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-surface-800 border border-emerald-500/40 text-xs font-medium text-white shadow-xl toast-anim"></div>
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 border border-emerald-400/50 text-xs font-medium text-white shadow-xl toast-anim"></div>
 
   <script>
     const STORAGE_KEY = 'kindee_ai_app_v2';
@@ -774,8 +790,8 @@
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        btn.classList.toggle('text-emerald-400', active);
-        btn.classList.toggle('text-zinc-400', !active);
+        btn.classList.toggle('text-emerald-600', active);
+        btn.classList.toggle('text-slate-500', !active);
       });
       if (tabName === 'dashboard') renderDashboard();
       if (tabName === 'coach') renderCoach();
@@ -891,11 +907,11 @@
       macro7dChart = new Chart(ctx, {
         type: 'bar',
         data: { labels, datasets: [
-          { label: 'โปรตีน', data: pData, backgroundColor: '#38bdf8', borderRadius: 4 },
-          { label: 'ไขมัน', data: fData, backgroundColor: '#f59e0b', borderRadius: 4 },
-          { label: 'คาร์บ', data: cData, backgroundColor: '#10b981', borderRadius: 4 }
+          { label: 'โปรตีน', data: pData, backgroundColor: '#0284c7', borderRadius: 4 },
+          { label: 'ไขมัน', data: fData, backgroundColor: '#d97706', borderRadius: 4 },
+          { label: 'คาร์บ', data: cData, backgroundColor: '#059669', borderRadius: 4 }
         ]},
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: '#26262e' } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#e2e8f0' } } } }
       });
     }
 
