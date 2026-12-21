@@ -25,13 +25,17 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 55%, #e6edf5 100%); color: #020617; font-family: 'Noto Sans Thai', 'Inter', sans-serif; overflow-x: hidden; }
-    .app-shell { width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh; background-color: rgba(255, 255, 255, 0.85); padding-bottom: 88px; }
-    .card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #cbd5e1; border-radius: 20px; box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.18); color: #020617; }
-    .card .text-white { color: #020617 !important; }
+    html, body { margin: 0; padding: 0; width: 100%; background: linear-gradient(180deg, #dde6f0 0%, #d3deeb 55%, #cad6e5 100%); color: #0f172a; font-family: 'Noto Sans Thai', 'Inter', sans-serif; overflow-x: hidden; }
+    .app-shell { width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh; background-color: #eef3f8; padding-bottom: 88px; box-shadow: 0 0 40px rgba(15, 23, 42, 0.08); }
+    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 20px; box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.06); color: #0f172a; }
+    .card .bg-surface-950, .card .bg-surface-900, .card .bg-surface-850, .card .bg-surface-800 { background-color: #f1f5f9; }
+    .card .bg-surface-900\/90, .card .bg-surface-900\/80, .card .bg-surface-900\/70, .card .bg-surface-900\/50, .card .bg-surface-900\/40 { background-color: #f1f5f9; }
+    .card .bg-surface-800\/70, .card .bg-surface-800\/60 { background-color: #f1f5f9; }
+    .card .border-surface-800, .card .border-surface-700, .card .border-surface-700\/80, .card .border-surface-700\/70, .card .border-surface-700\/60, .card .border-surface-700\/50, .card .border-surface-700\/40 { border-color: #cbd5e1; }
+    .card .text-white { color: #0f172a !important; }
     .card .text-zinc-200, .card .text-zinc-300 { color: #1e293b !important; }
-    .card .text-zinc-400 { color: #334155 !important; }
-    .card .text-zinc-500 { color: #475569 !important; }
+    .card .text-zinc-400 { color: #475569 !important; }
+    .card .text-zinc-500 { color: #64748b !important; }
     .card .text-emerald-400, .card .text-emerald-300 { color: #047857 !important; }
     .card .text-sky-400, .card .text-sky-300 { color: #0369a1 !important; }
     .card .text-amber-400, .card .text-amber-300 { color: #b45309 !important; }
@@ -39,7 +43,8 @@
     .card .text-orange-400 { color: #c2410c !important; }
     .card .text-rose-400 { color: #be123c !important; }
     .card .text-violet-200, .card .text-violet-300, .card .text-violet-400 { color: #5b21b6 !important; }
-    .card input, .card select, .card textarea { color: #020617 !important; background-color: #ffffff !important; border-color: #94a3b8 !important; }
+    .card input, .card select, .card textarea { color: #0f172a !important; background-color: #f8fafc !important; border-color: #94a3b8 !important; }
+    .card input:focus, .card select:focus, .card textarea:focus { background-color: #ffffff !important; border-color: #10b981 !important; }
     .card input::placeholder, .card textarea::placeholder { color: #64748b !important; }
     .brand-title { font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
     .hidden-tab { display: none !important; }
@@ -605,6 +610,123 @@
     </div>
   </div>
 
+  <!-- Edit Food Modal -->
+  <div id="edit-food-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card p-4 max-w-sm w-full space-y-3 border-emerald-500/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">✏️ แก้ไขรายการอาหาร</h3>
+        <button id="btn-close-edit-food" type="button" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+      <input type="hidden" id="edit-food-id" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] text-zinc-400">มื้ออาหาร</label>
+          <select id="edit-food-meal" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option value="เช้า">🌅 เช้า</option>
+            <option value="กลางวัน">☀️ กลางวัน</option>
+            <option value="เย็น">🌙 เย็น</option>
+            <option value="ของว่าง">🍎 ของว่าง</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-zinc-400">พลังงาน (kcal)</label>
+          <input type="number" id="edit-food-kcal" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-2.5 py-2 text-xs text-white" />
+        </div>
+      </div>
+      <div>
+        <label class="text-[11px] text-zinc-400">ชื่อเมนูอาหาร</label>
+        <input type="text" id="edit-food-name" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2 text-xs text-white" />
+      </div>
+      <!-- ปรับสัดส่วนที่กิน (%) กรณีกินไม่หมด -->
+      <div class="bg-surface-900/70 border border-surface-700/60 rounded-xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="edit-portion-pct" class="text-[11px] font-semibold text-zinc-300">ปรับสัดส่วนที่กินจริง (%)</label>
+          <div class="flex items-center gap-1">
+            <input type="number" id="edit-portion-pct" min="1" max="500" step="1" value="100" class="w-16 bg-surface-800 border border-surface-700 rounded-lg px-2 py-1 text-xs font-bold text-center text-white" />
+            <span class="text-xs text-zinc-400">%</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-edit-portion="25" class="edit-portion-btn py-1 rounded-lg bg-surface-800 border border-surface-700 text-[10px] font-semibold text-zinc-300">25%</button>
+          <button type="button" data-edit-portion="50" class="edit-portion-btn py-1 rounded-lg bg-surface-800 border border-surface-700 text-[10px] font-semibold text-zinc-300">50%</button>
+          <button type="button" data-edit-portion="75" class="edit-portion-btn py-1 rounded-lg bg-surface-800 border border-surface-700 text-[10px] font-semibold text-zinc-300">75%</button>
+          <button type="button" data-edit-portion="100" class="edit-portion-btn py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-400">100%</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="text-[10px] text-sky-400 font-semibold">โปรตีน (g)</label>
+          <input type="number" id="edit-food-protein" step="0.1" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-2 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-[10px] text-amber-400 font-semibold">ไขมัน (g)</label>
+          <input type="number" id="edit-food-fat" step="0.1" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-2 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-[10px] text-emerald-400 font-semibold">คาร์บ (g)</label>
+          <input type="number" id="edit-food-carbs" step="0.1" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-2 py-1.5 text-xs text-white" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10px] text-pink-400 font-semibold">น้ำตาล (g)</label>
+          <input type="number" id="edit-food-sugar" step="0.1" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-2 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-[10px] text-orange-400 font-semibold">โซเดียม (mg)</label>
+          <input type="number" id="edit-food-sodium" class="w-full mt-1 bg-surface-800 border border-surface-700 rounded-xl px-2 py-1.5 text-xs text-white" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-cancel-edit-food" type="button" class="py-2.5 rounded-xl bg-surface-800 border border-surface-700 text-zinc-200 text-xs font-semibold">ยกเลิก</button>
+        <button id="btn-save-edit-food" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-surface-950 text-xs font-bold">บันทึกการแก้ไข</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Interactive Meal Review Modal (แยกส่วนประกอบอาหาร) -->
+  <div id="ai-review-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[480px] bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-white">
+      <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900/95">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="ai-review-thumb" class="hidden w-10 h-10 rounded-xl object-cover border border-slate-700 shrink-0" alt="Food" />
+          <div class="min-w-0">
+            <h3 id="ai-review-title" class="text-sm font-bold text-white truncate">AI แยกส่วนประกอบอาหาร</h3>
+            <p class="text-[11px] text-slate-400">เช็กก่อนบันทึก ผิดตรงไหนแตะแก้ได้เลย</p>
+          </div>
+        </div>
+        <button id="btn-close-ai-review" type="button" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center text-sm shrink-0">✕</button>
+      </div>
+
+      <div id="ai-review-items" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-950/60"></div>
+
+      <div class="px-3.5 py-2.5 border-t border-slate-800 bg-slate-900 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-400">เพิ่มลงจาน</span>
+          <div class="flex items-center gap-1.5 overflow-x-auto">
+            <button type="button" onclick="addQuickReviewItem('ข้าวสวยเพิ่ม', 130, 2.5, 0.3, 28, 0, 2, 'ทัพพี')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200">+ ข้าวเพิ่ม</button>
+            <button type="button" onclick="addQuickReviewItem('ไข่ดาว', 98, 7, 7, 0.5, 0, 120, 'ฟอง', true)" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200">+ ไข่ดาว</button>
+            <button type="button" onclick="addQuickReviewItem('ไข่เจียว', 165, 7, 15, 1, 0, 180, 'ฟอง', true)" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200">+ ไข่เจียว</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="ai-review-total-kcal" class="text-xl font-bold text-white leading-none">0</span>
+              <span class="text-xs text-slate-400">kcal</span>
+            </div>
+            <p id="ai-review-total-macro" class="text-[11px] font-semibold text-emerald-400 mt-0.5">P 0 • F 0 • C 0</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-ai-review-to-form" type="button" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200">ส่งไปฟอร์มเดิม</button>
+            <button id="btn-ai-review-save" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-lg active:scale-95">บันทึก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 border border-emerald-400/50 text-xs font-medium text-white shadow-xl toast-anim"></div>
 
@@ -946,18 +1068,123 @@
           ${items.length === 0
             ? `<p class="text-[11px] text-zinc-500">ยังไม่มีรายการอาหาร</p>`
             : `<div class="space-y-2">${items.map(item => `
-                <div class="flex items-center justify-between bg-surface-800/70 rounded-xl px-3 py-2 border border-surface-700/40">
-                  <div class="min-w-0 pr-2">
+                <div class="flex items-center justify-between bg-surface-800/70 rounded-xl px-3 py-2 border border-surface-700/40 gap-2">
+                  <div class="min-w-0 pr-1">
                     <p class="text-xs font-medium text-white truncate">${escapeHtml(item.name)}</p>
                     <p class="text-[10px] text-zinc-400">${Math.round(item.kcal)} kcal • P${item.protein} F${item.fat} C${item.carbs}</p>
                   </div>
-                  <button type="button" onclick="deleteFood('${item.id}')" class="text-zinc-500 hover:text-rose-400 text-xs px-1.5 py-1">✕</button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="openEditFoodModal('${item.id}')" class="text-zinc-500 hover:text-emerald-400 text-xs px-1.5 py-1" title="แก้ไข">✏️</button>
+                    <button type="button" onclick="deleteFood('${item.id}')" class="text-zinc-500 hover:text-rose-400 text-xs px-1.5 py-1" title="ลบ">✕</button>
+                  </div>
                 </div>`).join('')}</div>`
           }`;
         container.appendChild(card);
       });
       renderMacro7dChart();
     }
+
+    // ค่าฐานสำหรับหน้าต่างแก้ไขรายการอาหาร
+    let editBaseNutrition = null;
+
+    function updateEditPortionButtonsUI(pct) {
+      document.querySelectorAll('.edit-portion-btn').forEach(btn => {
+        const active = Number(btn.dataset.editPortion) === Number(pct);
+        btn.className = active
+          ? 'edit-portion-btn py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-400'
+          : 'edit-portion-btn py-1 rounded-lg bg-surface-800 border border-surface-700 text-[10px] font-semibold text-zinc-300';
+      });
+    }
+
+    function applyEditPortionPercent(pctRaw) {
+      const pct = Math.max(1, Math.min(500, Number(pctRaw) || 100));
+      document.getElementById('edit-portion-pct').value = String(pct);
+      updateEditPortionButtonsUI(pct);
+      if (!editBaseNutrition) return;
+      const ratio = pct / 100;
+      document.getElementById('edit-food-kcal').value = Math.round(editBaseNutrition.kcal * ratio);
+      document.getElementById('edit-food-protein').value = Math.round(editBaseNutrition.protein * ratio * 10) / 10;
+      document.getElementById('edit-food-fat').value = Math.round(editBaseNutrition.fat * ratio * 10) / 10;
+      document.getElementById('edit-food-carbs').value = Math.round(editBaseNutrition.carbs * ratio * 10) / 10;
+      document.getElementById('edit-food-sugar').value = Math.round(editBaseNutrition.sugar * ratio * 10) / 10;
+      document.getElementById('edit-food-sodium').value = Math.round(editBaseNutrition.sodium * ratio);
+    }
+
+    function openEditFoodModal(id) {
+      const item = state.foods.find(f => f.id === id);
+      if (!item) return;
+      document.getElementById('edit-food-id').value = item.id;
+      document.getElementById('edit-food-meal').value = item.meal || 'กลางวัน';
+      document.getElementById('edit-food-name').value = item.name || '';
+      document.getElementById('edit-food-kcal').value = Math.round(Number(item.kcal) || 0);
+      document.getElementById('edit-food-protein').value = Number(item.protein) || 0;
+      document.getElementById('edit-food-fat').value = Number(item.fat) || 0;
+      document.getElementById('edit-food-carbs').value = Number(item.carbs) || 0;
+      document.getElementById('edit-food-sugar').value = Number(item.sugar) || 0;
+      document.getElementById('edit-food-sodium').value = Math.round(Number(item.sodium) || 0);
+      editBaseNutrition = {
+        kcal: Number(item.kcal) || 0,
+        protein: Number(item.protein) || 0,
+        fat: Number(item.fat) || 0,
+        carbs: Number(item.carbs) || 0,
+        sugar: Number(item.sugar) || 0,
+        sodium: Number(item.sodium) || 0
+      };
+      document.getElementById('edit-portion-pct').value = '100';
+      updateEditPortionButtonsUI(100);
+      document.getElementById('edit-food-modal').classList.remove('hidden');
+    }
+
+    function closeEditFoodModal() {
+      document.getElementById('edit-food-modal').classList.add('hidden');
+    }
+
+    document.getElementById('btn-close-edit-food').addEventListener('click', closeEditFoodModal);
+    document.getElementById('btn-cancel-edit-food').addEventListener('click', closeEditFoodModal);
+    document.getElementById('edit-portion-pct').addEventListener('input', (e) => applyEditPortionPercent(e.target.value));
+    document.querySelectorAll('.edit-portion-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyEditPortionPercent(btn.dataset.editPortion));
+    });
+    ['edit-food-kcal', 'edit-food-protein', 'edit-food-fat', 'edit-food-carbs', 'edit-food-sugar', 'edit-food-sodium'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        editBaseNutrition = {
+          kcal: Number(document.getElementById('edit-food-kcal').value) || 0,
+          protein: Number(document.getElementById('edit-food-protein').value) || 0,
+          fat: Number(document.getElementById('edit-food-fat').value) || 0,
+          carbs: Number(document.getElementById('edit-food-carbs').value) || 0,
+          sugar: Number(document.getElementById('edit-food-sugar').value) || 0,
+          sodium: Number(document.getElementById('edit-food-sodium').value) || 0
+        };
+        document.getElementById('edit-portion-pct').value = '100';
+        updateEditPortionButtonsUI(100);
+      });
+    });
+
+    document.getElementById('btn-save-edit-food').addEventListener('click', () => {
+      const id = document.getElementById('edit-food-id').value;
+      const idx = state.foods.findIndex(f => f.id === id);
+      if (idx === -1) return;
+      const name = document.getElementById('edit-food-name').value.trim();
+      const kcal = parseFloat(document.getElementById('edit-food-kcal').value) || 0;
+      if (!name || kcal <= 0) { showToast('กรุณากรอกชื่อเมนูและแคลอรี่'); return; }
+      const pct = Number(document.getElementById('edit-portion-pct').value) || 100;
+      const finalName = pct !== 100 ? `${name} (${pct}%)` : name;
+      state.foods[idx] = {
+        ...state.foods[idx],
+        meal: document.getElementById('edit-food-meal').value,
+        name: finalName,
+        kcal: Math.round(kcal),
+        protein: parseFloat(document.getElementById('edit-food-protein').value) || 0,
+        fat: parseFloat(document.getElementById('edit-food-fat').value) || 0,
+        carbs: parseFloat(document.getElementById('edit-food-carbs').value) || 0,
+        sugar: parseFloat(document.getElementById('edit-food-sugar').value) || 0,
+        sodium: Math.round(parseFloat(document.getElementById('edit-food-sodium').value) || 0)
+      };
+      saveState();
+      closeEditFoodModal();
+      renderDashboard();
+      showToast('แก้ไขรายการอาหารเรียบร้อย!');
+    });
 
     function deleteFood(id) { state.foods = state.foods.filter(f => f.id !== id); saveState(); renderDashboard(); showToast('ลบรายการอาหารแล้ว'); }
     document.getElementById('btn-add-water').addEventListener('click', () => { state.water[selectedDate] = (state.water[selectedDate] || 0) + 250; saveState(); renderDashboard(); showToast('เพิ่มน้ำดื่ม +250 ml'); });
@@ -1027,33 +1254,224 @@
         const apiKey = (state.apiKey || '').trim();
         if (!apiKey) throw new Error('NO_KEY');
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const parts = [{ text: `วิเคราะห์อาหารไทยนี้เป็น JSON: name, kcal, protein, fat, carbs, sugar, sodium ${textPrompt ? 'รายละเอียด: ' + textPrompt : ''}` }];
+        const promptText = `วิเคราะห์อาหารนี้จากรูปและข้อความ แล้วแยกเป็นส่วนประกอบย่อยๆ (เช่น ข้าวกะเพราหมูสับ, ไข่ดาว, น้ำซุป ฯลฯ) ตอบเป็น JSON เท่านั้นในรูปแบบ:
+{"items":[{"name":"ชื่อเมนูย่อย","unit":"จาน/ฟอง/ถ้วย/ชิ้น","qty":1,"grams":250,"kcal":450,"protein":20,"fat":16,"carbs":55,"sugar":4,"sodium":900,"oilAdjustable":true,"alternatives":[{"name":"ชื่อใกล้เคียง1","kcal":480,"protein":22,"fat":18,"carbs":55,"sugar":4,"sodium":950}]}]}
+ถ้ามีรายละเอียดเพิ่มเติม: ${textPrompt || 'ไม่มี'}`;
+        const parts = [{ text: promptText }];
         if (uploadedBase64) parts.push({ inlineData: { mimeType: uploadedMime, data: uploadedBase64 } });
         const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-        document.getElementById('log-name').value = parsed.name || '';
-        document.getElementById('log-kcal').value = Math.round(parsed.kcal || 0);
-        document.getElementById('log-protein').value = parsed.protein || 0;
-        document.getElementById('log-fat').value = parsed.fat || 0;
-        document.getElementById('log-carbs').value = parsed.carbs || 0;
-        document.getElementById('log-sugar').value = parsed.sugar || 0;
-        document.getElementById('log-sodium').value = parsed.sodium || 0;
-        setBaseNutrition({
-          kcal: Math.round(parsed.kcal || 0),
-          protein: parsed.protein || 0,
-          fat: parsed.fat || 0,
-          carbs: parsed.carbs || 0,
-          sugar: parsed.sugar || 0,
-          sodium: parsed.sodium || 0
-        });
-        showToast('วิเคราะห์เสร็จแล้ว!');
+
+        let items = Array.isArray(parsed.items) && parsed.items.length
+          ? parsed.items
+          : [{ name: parsed.name || 'เมนูอาหาร', unit: 'จาน', qty: 1, grams: 250, kcal: parsed.kcal || 0, protein: parsed.protein || 0, fat: parsed.fat || 0, carbs: parsed.carbs || 0, sugar: parsed.sugar || 0, sodium: parsed.sodium || 0, oilAdjustable: true, alternatives: [] }];
+
+        // อัปเดตฟอร์มเดิมไว้เป็นค่าฐานด้วย เผื่อผู้ใช้กด "ส่งไปฟอร์มเดิม"
+        const sumKcal = Math.round(items.reduce((s, i) => s + (Number(i.kcal) || 0), 0));
+        const sumP = Math.round(items.reduce((s, i) => s + (Number(i.protein) || 0), 0) * 10) / 10;
+        const sumF = Math.round(items.reduce((s, i) => s + (Number(i.fat) || 0), 0) * 10) / 10;
+        const sumC = Math.round(items.reduce((s, i) => s + (Number(i.carbs) || 0), 0) * 10) / 10;
+        const sumSugar = Math.round(items.reduce((s, i) => s + (Number(i.sugar) || 0), 0) * 10) / 10;
+        const sumSodium = Math.round(items.reduce((s, i) => s + (Number(i.sodium) || 0), 0));
+        const combinedName = items.map(i => i.name).join(' + ');
+        document.getElementById('log-name').value = combinedName;
+        document.getElementById('log-kcal').value = sumKcal;
+        document.getElementById('log-protein').value = sumP;
+        document.getElementById('log-fat').value = sumF;
+        document.getElementById('log-carbs').value = sumC;
+        document.getElementById('log-sugar').value = sumSugar;
+        document.getElementById('log-sodium').value = sumSodium;
+        setBaseNutrition({ kcal: sumKcal, protein: sumP, fat: sumF, carbs: sumC, sugar: sumSugar, sodium: sumSodium });
+
+        openAiReviewModal(items);
+        showToast('แยกส่วนประกอบเสร็จแล้ว!');
       } catch (err) {
         showToast(err.message === 'NO_KEY' ? 'กรุณาใส่ Gemini API Key ที่แท็บโปรไฟล์ก่อน' : 'เรียก AI ไม่สำเร็จ กรอกเองได้เลย');
       } finally {
         btn.disabled = false; loading.classList.add('hidden');
       }
+    });
+
+    // ================= AI Interactive Meal Review Logic =================
+    let aiReviewItems = [];
+
+    function calcReviewItemMacros(item) {
+      const qty = Math.max(0.25, Number(item.qty) || 1);
+      const oilMult = item.oil === 'none' ? 0 : (item.oil === 'low' ? 0.5 : 1);
+      const fatLoss = item.oilAdjustable ? (item.baseFat * 0.45 * (1 - oilMult)) : 0;
+      const kcalLoss = fatLoss * 9;
+      const kcal = Math.max(0, Math.round((item.baseKcal - kcalLoss) * qty));
+      const protein = Math.round(item.baseProtein * qty * 10) / 10;
+      const fat = Math.max(0, Math.round((item.baseFat - fatLoss) * qty * 10) / 10);
+      const carbs = Math.round(item.baseCarbs * qty * 10) / 10;
+      const sugar = Math.round(item.baseSugar * qty * 10) / 10;
+      const sodium = Math.round(item.baseSodium * qty);
+      return { kcal, protein, fat, carbs, sugar, sodium };
+    }
+
+    function openAiReviewModal(rawItems) {
+      aiReviewItems = rawItems.map((it, idx) => ({
+        id: 'r_' + Date.now() + '_' + idx,
+        name: String(it.name || 'เมนูอาหาร'),
+        unit: String(it.unit || 'จาน'),
+        qty: Number(it.qty) > 0 ? Number(it.qty) : 1,
+        baseKcal: Number(it.kcal) || 0,
+        baseProtein: Number(it.protein) || 0,
+        baseFat: Number(it.fat) || 0,
+        baseCarbs: Number(it.carbs) || 0,
+        baseSugar: Number(it.sugar) || 0,
+        baseSodium: Number(it.sodium) || 0,
+        oil: 'normal',
+        oilAdjustable: Boolean(it.oilAdjustable),
+        alternatives: Array.isArray(it.alternatives) ? it.alternatives.slice(0, 3) : []
+      }));
+      const thumb = document.getElementById('ai-review-thumb');
+      const previewSrc = document.getElementById('food-image-preview')?.src;
+      if (uploadedBase64 && previewSrc) {
+        thumb.src = previewSrc;
+        thumb.classList.remove('hidden');
+      } else {
+        thumb.classList.add('hidden');
+      }
+      renderAiReviewModal();
+      document.getElementById('ai-review-modal').classList.remove('hidden');
+    }
+
+    function closeAiReviewModal() {
+      document.getElementById('ai-review-modal').classList.add('hidden');
+    }
+
+    function renderAiReviewModal() {
+      document.getElementById('ai-review-title').textContent = `AI เจอ ${aiReviewItems.length} อย่าง`;
+      const listEl = document.getElementById('ai-review-items');
+      let tKcal = 0, tP = 0, tF = 0, tC = 0;
+
+      listEl.innerHTML = aiReviewItems.map((item, idx) => {
+        const m = calcReviewItemMacros(item);
+        tKcal += m.kcal; tP += m.protein; tF += m.fat; tC += m.carbs;
+        const oilLabelNone = item.name.includes('ไข่ดาว') ? 'ไข่ดาวน้ำ' : 'ไม่ใช้';
+        return `
+          <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(item.name)}</p>
+                <p class="text-[11px] font-semibold text-amber-300 mt-0.5">${m.kcal} kcal <span class="text-slate-400 font-normal">•</span> <span class="text-sky-400">P${m.protein}</span> <span class="text-amber-400">F${m.fat}</span> <span class="text-emerald-400">C${m.carbs}</span></p>
+              </div>
+              <button type="button" onclick="removeReviewItem(${idx})" class="text-slate-500 hover:text-rose-400 text-xs px-1.5 py-1">🗑️</button>
+            </div>
+            ${item.alternatives.length ? `
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] text-slate-400">หรือ</span>
+                ${item.alternatives.map((alt, aIdx) => `
+                  <button type="button" onclick="applyReviewAlt(${idx}, ${aIdx})" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] text-slate-200">${escapeHtml(alt.name)}</button>
+                `).join('')}
+              </div>` : ''}
+            <div class="flex items-center justify-between gap-1 bg-slate-950/70 rounded-xl p-1 border border-slate-800">
+              <button type="button" onclick="adjustReviewQty(${idx}, -1)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200">-1</button>
+              <button type="button" onclick="adjustReviewQty(${idx}, -0.5)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200">-0.5</button>
+              <span class="text-xs font-bold text-white">${item.qty} ${escapeHtml(item.unit)}</span>
+              <button type="button" onclick="adjustReviewQty(${idx}, 0.5)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200">+0.5</button>
+              <button type="button" onclick="adjustReviewQty(${idx}, 1)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200">+1</button>
+            </div>
+            ${item.oilAdjustable ? `
+              <div class="flex items-center gap-1.5 text-[10px]">
+                <span class="text-slate-400">น้ำมัน:</span>
+                <button type="button" onclick="setReviewOil(${idx}, 'normal')" class="px-2.5 py-1 rounded-full border ${item.oil === 'normal' ? 'bg-slate-200 text-slate-900 border-white font-bold' : 'bg-slate-800 text-slate-300 border-slate-700'}">ปกติ</button>
+                <button type="button" onclick="setReviewOil(${idx}, 'low')" class="px-2.5 py-1 rounded-full border ${item.oil === 'low' ? 'bg-slate-200 text-slate-900 border-white font-bold' : 'bg-slate-800 text-slate-300 border-slate-700'}">น้อย</button>
+                <button type="button" onclick="setReviewOil(${idx}, 'none')" class="px-2.5 py-1 rounded-full border ${item.oil === 'none' ? 'bg-emerald-400 text-slate-950 border-emerald-300 font-bold' : 'bg-slate-800 text-slate-300 border-slate-700'}">${oilLabelNone}</button>
+              </div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('ai-review-total-kcal').textContent = Math.round(tKcal).toLocaleString();
+      document.getElementById('ai-review-total-macro').textContent = `P ${Math.round(tP * 10) / 10} • F ${Math.round(tF * 10) / 10} • C ${Math.round(tC * 10) / 10}`;
+    }
+
+    function adjustReviewQty(idx, delta) {
+      if (!aiReviewItems[idx]) return;
+      aiReviewItems[idx].qty = Math.max(0.5, Math.round((aiReviewItems[idx].qty + delta) * 10) / 10);
+      renderAiReviewModal();
+    }
+    function setReviewOil(idx, level) {
+      if (!aiReviewItems[idx]) return;
+      aiReviewItems[idx].oil = level;
+      renderAiReviewModal();
+    }
+    function removeReviewItem(idx) {
+      aiReviewItems.splice(idx, 1);
+      if (aiReviewItems.length === 0) closeAiReviewModal();
+      else renderAiReviewModal();
+    }
+    function applyReviewAlt(idx, altIdx) {
+      const item = aiReviewItems[idx];
+      const alt = item?.alternatives?.[altIdx];
+      if (!item || !alt) return;
+      item.name = String(alt.name || item.name);
+      item.baseKcal = Number(alt.kcal) || item.baseKcal;
+      item.baseProtein = Number(alt.protein) || item.baseProtein;
+      item.baseFat = Number(alt.fat) || item.baseFat;
+      item.baseCarbs = Number(alt.carbs) || item.baseCarbs;
+      item.baseSugar = Number(alt.sugar) || item.baseSugar;
+      item.baseSodium = Number(alt.sodium) || item.baseSodium;
+      renderAiReviewModal();
+    }
+    function addQuickReviewItem(name, kcal, protein, fat, carbs, sugar, sodium, unit = 'ที่', oilAdjustable = false) {
+      aiReviewItems.push({
+        id: 'r_' + Date.now() + '_q', name, unit, qty: 1,
+        baseKcal: kcal, baseProtein: protein, baseFat: fat, baseCarbs: carbs,
+        baseSugar: sugar, baseSodium: sodium, oil: 'normal', oilAdjustable, alternatives: []
+      });
+      renderAiReviewModal();
+    }
+
+    document.getElementById('btn-close-ai-review').addEventListener('click', closeAiReviewModal);
+    document.getElementById('btn-ai-review-to-form').addEventListener('click', () => {
+      let tKcal = 0, tP = 0, tF = 0, tC = 0, tSugar = 0, tSodium = 0;
+      aiReviewItems.forEach(item => {
+        const m = calcReviewItemMacros(item);
+        tKcal += m.kcal; tP += m.protein; tF += m.fat; tC += m.carbs; tSugar += m.sugar; tSodium += m.sodium;
+      });
+      document.getElementById('log-name').value = aiReviewItems.map(i => i.name).join(' + ');
+      document.getElementById('log-kcal').value = Math.round(tKcal);
+      document.getElementById('log-protein').value = Math.round(tP * 10) / 10;
+      document.getElementById('log-fat').value = Math.round(tF * 10) / 10;
+      document.getElementById('log-carbs').value = Math.round(tC * 10) / 10;
+      document.getElementById('log-sugar').value = Math.round(tSugar * 10) / 10;
+      document.getElementById('log-sodium').value = Math.round(tSodium);
+      setBaseNutrition({ kcal: Math.round(tKcal), protein: tP, fat: tF, carbs: tC, sugar: tSugar, sodium: tSodium });
+      closeAiReviewModal();
+      showToast('ส่งค่าไปที่ฟอร์มเดิมแล้ว');
+    });
+
+    document.getElementById('btn-ai-review-save').addEventListener('click', () => {
+      if (!aiReviewItems.length) { showToast('ไม่มีรายการอาหารให้บันทึก'); return; }
+      const meal = document.getElementById('log-meal').value || 'กลางวัน';
+      aiReviewItems.forEach((item, idx) => {
+        const m = calcReviewItemMacros(item);
+        const oilTag = item.oilAdjustable && item.oil !== 'normal'
+          ? (item.oil === 'none' ? (item.name.includes('ไข่ดาว') ? ' (ไข่ดาวน้ำ)' : ' (ไม่ใช้น้ำมัน)') : ' (น้ำมันน้อย)')
+          : '';
+        const qtyTag = item.qty !== 1 ? ` x${item.qty}` : '';
+        state.foods.push({
+          id: 'f_' + Date.now() + '_' + idx,
+          date: selectedDate,
+          meal,
+          name: `${item.name}${oilTag}${qtyTag}`,
+          kcal: m.kcal,
+          protein: m.protein,
+          fat: m.fat,
+          carbs: m.carbs,
+          sugar: m.sugar,
+          sodium: m.sodium
+        });
+      });
+      saveState();
+      closeAiReviewModal();
+      showToast(`บันทึก ${aiReviewItems.length} รายการเรียบร้อย!`);
+      switchTab('dashboard');
     });
 
     // Barcode Scanner (BarcodeDetector + Open Food Facts) & AI Label Fallback
@@ -1596,9 +2014,12 @@
         const items = grouped[meal] || [];
         return `<div class="bg-surface-900 border border-surface-700/80 rounded-2xl p-3 space-y-1.5">
           <p class="text-xs font-bold text-white">${MEAL_ICONS[meal]} มื้อ${meal}</p>
-          ${items.map((item, idx) => `<div class="flex items-center justify-between bg-surface-850 rounded-xl px-2.5 py-2 text-xs">
-            <span class="truncate pr-2">${escapeHtml(item.name)} (${item.kcal} kcal)</span>
-            <button type="button" onclick="addPlannedMeal('${meal}', ${idx})" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">+ บันทึก</button>
+          ${items.map((item, idx) => `<div class="flex items-center justify-between bg-surface-850 rounded-xl px-2.5 py-2 text-xs gap-2">
+            <div class="min-w-0 pr-1">
+              <p class="font-medium text-white truncate">${escapeHtml(item.name)}</p>
+              <p class="text-[10px] text-zinc-400 mt-0.5">${Math.round(item.kcal)} kcal • P${item.protein} F${item.fat} C${item.carbs} • น้ำตาล ${item.sugar || 0}g • โซเดียม ${Math.round(item.sodium || 0)}mg</p>
+            </div>
+            <button type="button" onclick="addPlannedMeal('${meal}', ${idx})" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">+ บันทึก</button>
           </div>`).join('')}
         </div>`;
       }).join('');
