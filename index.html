@@ -64,7 +64,7 @@
         <div class="min-w-0">
           <div class="flex items-baseline gap-1.5 min-w-0">
             <h1 class="brand-title text-lg font-extrabold leading-tight text-slate-900 tracking-tight">AntiFat</h1>
-            <span class="text-[11px] font-semibold text-emerald-700 truncate">By Kenjiro</span>
+            <span class="text-[11px] font-semibold text-emerald-700 truncate">By Kenjiro (V 1.00)</span>
           </div>
           <p id="header-date" class="text-[11px] text-slate-600 truncate">วันนี้</p>
           <p id="header-profile" class="text-[10px] text-emerald-700 font-medium truncate">โปรไฟล์ของฉัน</p>
@@ -165,8 +165,8 @@
 
       <section class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-bold text-white">รายการอาหารวันนี้</h2>
-          <button type="button" onclick="switchTab('scan')" class="text-xs font-semibold text-emerald-400">+ เพิ่มมื้ออาหาร</button>
+          <h2 class="text-sm font-bold text-slate-900">รายการอาหารวันนี้</h2>
+          <button type="button" onclick="switchTab('scan')" class="text-xs font-semibold text-emerald-700">+ เพิ่มมื้ออาหาร</button>
         </div>
         <div id="meals-container" class="space-y-2.5"></div>
       </section>
@@ -719,7 +719,6 @@
             <p id="ai-review-total-macro" class="text-[11px] font-semibold text-emerald-400 mt-0.5">P 0 • F 0 • C 0</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-ai-review-to-form" type="button" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200">ส่งไปฟอร์มเดิม</button>
             <button id="btn-ai-review-save" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-lg active:scale-95">บันทึก</button>
           </div>
         </div>
@@ -1428,23 +1427,6 @@
     }
 
     document.getElementById('btn-close-ai-review').addEventListener('click', closeAiReviewModal);
-    document.getElementById('btn-ai-review-to-form').addEventListener('click', () => {
-      let tKcal = 0, tP = 0, tF = 0, tC = 0, tSugar = 0, tSodium = 0;
-      aiReviewItems.forEach(item => {
-        const m = calcReviewItemMacros(item);
-        tKcal += m.kcal; tP += m.protein; tF += m.fat; tC += m.carbs; tSugar += m.sugar; tSodium += m.sodium;
-      });
-      document.getElementById('log-name').value = aiReviewItems.map(i => i.name).join(' + ');
-      document.getElementById('log-kcal').value = Math.round(tKcal);
-      document.getElementById('log-protein').value = Math.round(tP * 10) / 10;
-      document.getElementById('log-fat').value = Math.round(tF * 10) / 10;
-      document.getElementById('log-carbs').value = Math.round(tC * 10) / 10;
-      document.getElementById('log-sugar').value = Math.round(tSugar * 10) / 10;
-      document.getElementById('log-sodium').value = Math.round(tSodium);
-      setBaseNutrition({ kcal: Math.round(tKcal), protein: tP, fat: tF, carbs: tC, sugar: tSugar, sodium: tSodium });
-      closeAiReviewModal();
-      showToast('ส่งค่าไปที่ฟอร์มเดิมแล้ว');
-    });
 
     document.getElementById('btn-ai-review-save').addEventListener('click', () => {
       if (!aiReviewItems.length) { showToast('ไม่มีรายการอาหารให้บันทึก'); return; }
