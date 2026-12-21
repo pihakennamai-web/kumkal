@@ -64,7 +64,7 @@
         <div class="min-w-0">
           <div class="flex items-baseline gap-1.5 min-w-0">
             <h1 class="brand-title text-lg font-extrabold leading-tight text-slate-900 tracking-tight">AntiFat</h1>
-            <span class="text-[11px] font-semibold text-emerald-700 truncate">By Kenjiro (V 1.00)</span>
+            <span class="text-[11px] font-semibold text-emerald-700 truncate">By Kenjiro (V 1.01)</span>
           </div>
           <p id="header-date" class="text-[11px] text-slate-600 truncate">วันนี้</p>
           <p id="header-profile" class="text-[10px] text-emerald-700 font-medium truncate">โปรไฟล์ของฉัน</p>
@@ -702,12 +702,8 @@
 
       <div class="px-3.5 py-2.5 border-t border-slate-800 bg-slate-900 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-semibold text-slate-400">เพิ่มลงจาน</span>
-          <div class="flex items-center gap-1.5 overflow-x-auto">
-            <button type="button" onclick="addQuickReviewItem('ข้าวสวยเพิ่ม', 130, 2.5, 0.3, 28, 0, 2, 'ทัพพี')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200">+ ข้าวเพิ่ม</button>
-            <button type="button" onclick="addQuickReviewItem('ไข่ดาว', 98, 7, 7, 0.5, 0, 120, 'ฟอง', true)" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200">+ ไข่ดาว</button>
-            <button type="button" onclick="addQuickReviewItem('ไข่เจียว', 165, 7, 15, 1, 0, 180, 'ฟอง', true)" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200">+ ไข่เจียว</button>
-          </div>
+          <span class="text-[10px] font-semibold text-slate-400 shrink-0">เพิ่มลงจาน</span>
+          <div id="ai-review-addons" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
         </div>
 
         <div class="flex items-center justify-between pt-1">
@@ -1253,8 +1249,9 @@
         const apiKey = (state.apiKey || '').trim();
         if (!apiKey) throw new Error('NO_KEY');
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const promptText = `วิเคราะห์อาหารนี้จากรูปและข้อความ แล้วแยกเป็นส่วนประกอบย่อยๆ (เช่น ข้าวกะเพราหมูสับ, ไข่ดาว, น้ำซุป ฯลฯ) ตอบเป็น JSON เท่านั้นในรูปแบบ:
-{"items":[{"name":"ชื่อเมนูย่อย","unit":"จาน/ฟอง/ถ้วย/ชิ้น","qty":1,"grams":250,"kcal":450,"protein":20,"fat":16,"carbs":55,"sugar":4,"sodium":900,"oilAdjustable":true,"alternatives":[{"name":"ชื่อใกล้เคียง1","kcal":480,"protein":22,"fat":18,"carbs":55,"sugar":4,"sodium":950}]}]}
+        const promptText = `วิเคราะห์อาหารนี้จากรูปและข้อความ แล้วพยายามแยกส่วนประกอบเด่นๆ ที่เห็นชัดหรือวางแยกกันออกมาเป็นรายการย่อยๆ (เช่น ชามก๋วยเตี๋ยว + แคบหมู + ไข่ลวก หรือ ข้าวกะเพราหมูสับ + ไข่ดาว) แทนที่จะรวบเป็นก้อนเดียวหากมีของแยกอยู่ ตอบเป็น JSON เท่านั้นในรูปแบบ:
+{"items":[{"name":"ชื่อเมนูย่อย","unit":"จาน/ชาม/ฟอง/ถ้วย/ชิ้น","qty":1,"grams":250,"kcal":450,"protein":20,"fat":16,"carbs":55,"sugar":4,"sodium":900,"oilAdjustable":true,"alternatives":[{"name":"ชื่อใกล้เคียง1","kcal":480,"protein":22,"fat":18,"carbs":55,"sugar":4,"sodium":950},{"name":"ชื่อใกล้เคียง2","kcal":430,"protein":19,"fat":14,"carbs":52,"sugar":3,"sodium":860},{"name":"ชื่อใกล้เคียง3","kcal":510,"protein":24,"fat":20,"carbs":58,"sugar":5,"sodium":1020}]}],"suggestedAddons":[{"name":"ท็อปปิ้งที่เข้ากับเมนูนี้จริง","kcal":90,"protein":5,"fat":7,"carbs":2,"sugar":0,"sodium":180,"unit":"ที่","oilAdjustable":false}]}
+ให้ suggestedAddons ส่งมา 3-4 อย่างที่เข้ากับเมนูที่ถ่ายจริง (เช่น ก๋วยเตี๋ยว -> กากหมู, ลูกชิ้นเพิ่ม, ไข่ต้ม/ไข่ออนเซ็น, แคบหมู; กะเพรา/ข้าว -> ข้าวเพิ่ม, ไข่ดาว, ไข่เจียว, หมูสับเพิ่ม; ส้มตำ -> ข้าวเหนียว, ขนมจีน, แคบหมู) และ alternatives ส่งมา 3-4 ตัวเลือกต่อรายการ
 ถ้ามีรายละเอียดเพิ่มเติม: ${textPrompt || 'ไม่มี'}`;
         const parts = [{ text: promptText }];
         if (uploadedBase64) parts.push({ inlineData: { mimeType: uploadedMime, data: uploadedBase64 } });
@@ -1267,7 +1264,9 @@
           ? parsed.items
           : [{ name: parsed.name || 'เมนูอาหาร', unit: 'จาน', qty: 1, grams: 250, kcal: parsed.kcal || 0, protein: parsed.protein || 0, fat: parsed.fat || 0, carbs: parsed.carbs || 0, sugar: parsed.sugar || 0, sodium: parsed.sodium || 0, oilAdjustable: true, alternatives: [] }];
 
-        // อัปเดตฟอร์มเดิมไว้เป็นค่าฐานด้วย เผื่อผู้ใช้กด "ส่งไปฟอร์มเดิม"
+        const suggestedAddons = Array.isArray(parsed.suggestedAddons) ? parsed.suggestedAddons.slice(0, 4) : [];
+
+        // อัปเดตฟอร์มเดิมไว้เป็นค่าฐานด้วย เผื่อผู้ใช้ปิดหน้าต่างแล้วกดบันทึกจากฟอร์มเดิม
         const sumKcal = Math.round(items.reduce((s, i) => s + (Number(i.kcal) || 0), 0));
         const sumP = Math.round(items.reduce((s, i) => s + (Number(i.protein) || 0), 0) * 10) / 10;
         const sumF = Math.round(items.reduce((s, i) => s + (Number(i.fat) || 0), 0) * 10) / 10;
@@ -1284,7 +1283,7 @@
         document.getElementById('log-sodium').value = sumSodium;
         setBaseNutrition({ kcal: sumKcal, protein: sumP, fat: sumF, carbs: sumC, sugar: sumSugar, sodium: sumSodium });
 
-        openAiReviewModal(items);
+        openAiReviewModal(items, suggestedAddons);
         showToast('แยกส่วนประกอบเสร็จแล้ว!');
       } catch (err) {
         showToast(err.message === 'NO_KEY' ? 'กรุณาใส่ Gemini API Key ที่แท็บโปรไฟล์ก่อน' : 'เรียก AI ไม่สำเร็จ กรอกเองได้เลย');
@@ -1295,6 +1294,32 @@
 
     // ================= AI Interactive Meal Review Logic =================
     let aiReviewItems = [];
+    let aiReviewAddons = [];
+
+    function buildDefaultAddonsFromItems(items) {
+      const text = items.map(i => i.name || '').join(' ');
+      if (/ก๋วยเตี๋ยว|บะหมี่|เส้น|เกาเหลา|ราเมน|วุ้นเส้น|มาม่า/.test(text)) {
+        return [
+          { name: 'กากหมู', kcal: 110, protein: 4, fat: 10, carbs: 1, sugar: 0, sodium: 160, unit: 'ถ้วย', oilAdjustable: false },
+          { name: 'ลูกชิ้นเพิ่ม', kcal: 120, protein: 8, fat: 6, carbs: 8, sugar: 1, sodium: 320, unit: 'ชุด', oilAdjustable: false },
+          { name: 'ไข่ต้ม/ไข่ออนเซ็น', kcal: 75, protein: 6.5, fat: 5, carbs: 0.5, sugar: 0, sodium: 70, unit: 'ฟอง', oilAdjustable: false },
+          { name: 'แคบหมู', kcal: 130, protein: 5, fat: 12, carbs: 0, sugar: 0, sodium: 210, unit: 'ถุง', oilAdjustable: false }
+        ];
+      }
+      if (/ส้มตำ|ตำ|ลาบ|น้ำตก|ยำ/.test(text)) {
+        return [
+          { name: 'ข้าวเหนียว', kcal: 160, protein: 3, fat: 0.5, carbs: 35, sugar: 0, sodium: 5, unit: 'ห่อ', oilAdjustable: false },
+          { name: 'ขนมจีน', kcal: 110, protein: 2, fat: 0.2, carbs: 25, sugar: 0, sodium: 10, unit: 'จับ', oilAdjustable: false },
+          { name: 'แคบหมู', kcal: 130, protein: 5, fat: 12, carbs: 0, sugar: 0, sodium: 210, unit: 'ถุง', oilAdjustable: false }
+        ];
+      }
+      return [
+        { name: 'ข้าวสวยเพิ่ม', kcal: 130, protein: 2.5, fat: 0.3, carbs: 28, sugar: 0, sodium: 2, unit: 'ทัพพี', oilAdjustable: false },
+        { name: 'ไข่ดาว', kcal: 98, protein: 7, fat: 7, carbs: 0.5, sugar: 0, sodium: 120, unit: 'ฟอง', oilAdjustable: true },
+        { name: 'ไข่เจียว', kcal: 165, protein: 7, fat: 15, carbs: 1, sugar: 0, sodium: 180, unit: 'ฟอง', oilAdjustable: true },
+        { name: 'เนื้อสัตว์เพิ่ม', kcal: 140, protein: 20, fat: 6, carbs: 0, sugar: 0, sodium: 140, unit: 'จาน', oilAdjustable: true }
+      ];
+    }
 
     function calcReviewItemMacros(item) {
       const qty = Math.max(0.25, Number(item.qty) || 1);
@@ -1310,7 +1335,7 @@
       return { kcal, protein, fat, carbs, sugar, sodium };
     }
 
-    function openAiReviewModal(rawItems) {
+    function openAiReviewModal(rawItems, suggestedAddons = []) {
       aiReviewItems = rawItems.map((it, idx) => ({
         id: 'r_' + Date.now() + '_' + idx,
         name: String(it.name || 'เมนูอาหาร'),
@@ -1324,8 +1349,13 @@
         baseSodium: Number(it.sodium) || 0,
         oil: 'normal',
         oilAdjustable: Boolean(it.oilAdjustable),
-        alternatives: Array.isArray(it.alternatives) ? it.alternatives.slice(0, 3) : []
+        alternatives: Array.isArray(it.alternatives) ? it.alternatives.slice(0, 4) : [],
+        searchOpen: false,
+        searchQuery: '',
+        searching: false
       }));
+      aiReviewAddons = suggestedAddons.length ? suggestedAddons.slice(0, 4) : buildDefaultAddonsFromItems(aiReviewItems);
+
       const thumb = document.getElementById('ai-review-thumb');
       const previewSrc = document.getElementById('food-image-preview')?.src;
       if (uploadedBase64 && previewSrc) {
@@ -1360,12 +1390,17 @@
               </div>
               <button type="button" onclick="removeReviewItem(${idx})" class="text-slate-500 hover:text-rose-400 text-xs px-1.5 py-1">🗑️</button>
             </div>
-            ${item.alternatives.length ? `
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] text-slate-400">หรือ</span>
-                ${item.alternatives.map((alt, aIdx) => `
-                  <button type="button" onclick="applyReviewAlt(${idx}, ${aIdx})" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] text-slate-200">${escapeHtml(alt.name)}</button>
-                `).join('')}
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${item.alternatives.length ? `<span class="text-[10px] text-slate-400">หรือ</span>` : ''}
+              ${item.alternatives.map((alt, aIdx) => `
+                <button type="button" onclick="applyReviewAlt(${idx}, ${aIdx})" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] text-slate-200 hover:border-emerald-400/60">${escapeHtml(alt.name)}</button>
+              `).join('')}
+              <button type="button" onclick="toggleReviewSearch(${idx})" class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-[10px] font-semibold text-sky-300">🔍 ยังไม่ใช่? ค้นหา</button>
+            </div>
+            ${item.searchOpen ? `
+              <div class="flex items-center gap-1.5 pt-0.5">
+                <input type="text" value="${escapeHtml(item.searchQuery || '')}" oninput="updateReviewSearchQuery(${idx}, this.value)" placeholder="พิมพ์ชื่อเมนูที่ถูกต้อง เช่น ก๋วยเตี๋ยวเรือหมูตุ๋น..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+                <button type="button" onclick="submitReviewSearch(${idx})" ${item.searching ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-[11px] font-bold disabled:opacity-50">${item.searching ? '...' : 'ค้นหา'}</button>
               </div>` : ''}
             <div class="flex items-center justify-between gap-1 bg-slate-950/70 rounded-xl p-1 border border-slate-800">
               <button type="button" onclick="adjustReviewQty(${idx}, -1)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200">-1</button>
@@ -1385,8 +1420,67 @@
         `;
       }).join('');
 
+      const addonsEl = document.getElementById('ai-review-addons');
+      if (addonsEl) {
+        addonsEl.innerHTML = aiReviewAddons.map((ad, aIdx) => `
+          <button type="button" onclick="addSuggestedAddon(${aIdx})" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-200 hover:border-emerald-400/60">+ ${escapeHtml(ad.name)}</button>
+        `).join('');
+      }
+
       document.getElementById('ai-review-total-kcal').textContent = Math.round(tKcal).toLocaleString();
       document.getElementById('ai-review-total-macro').textContent = `P ${Math.round(tP * 10) / 10} • F ${Math.round(tF * 10) / 10} • C ${Math.round(tC * 10) / 10}`;
+    }
+
+    function toggleReviewSearch(idx) {
+      if (!aiReviewItems[idx]) return;
+      aiReviewItems[idx].searchOpen = !aiReviewItems[idx].searchOpen;
+      renderAiReviewModal();
+    }
+    function updateReviewSearchQuery(idx, val) {
+      if (!aiReviewItems[idx]) return;
+      aiReviewItems[idx].searchQuery = val;
+    }
+    async function submitReviewSearch(idx) {
+      const item = aiReviewItems[idx];
+      if (!item) return;
+      const query = (item.searchQuery || '').trim();
+      if (!query) { showToast('กรุณาพิมพ์ชื่อเมนูที่ต้องการค้นหา'); return; }
+      const apiKey = (state.apiKey || '').trim();
+      if (!apiKey) { showToast('กรุณาใส่ Gemini API Key ที่แท็บโปรไฟล์ก่อน'); return; }
+      item.searching = true;
+      renderAiReviewModal();
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const prompt = `ประเมินสารอาหารของเมนูไทย "${query}" ต่อ 1 หน่วยบริโภค ตอบเป็น JSON เท่านั้น: {"name":"ชื่อเมนู","unit":"จาน/ชาม/ฟอง","kcal":450,"protein":20,"fat":15,"carbs":55,"sugar":4,"sodium":800,"oilAdjustable":true}`;
+        const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        item.name = String(parsed.name || query);
+        item.unit = String(parsed.unit || item.unit || 'จาน');
+        item.qty = 1;
+        item.baseKcal = Number(parsed.kcal) || 0;
+        item.baseProtein = Number(parsed.protein) || 0;
+        item.baseFat = Number(parsed.fat) || 0;
+        item.baseCarbs = Number(parsed.carbs) || 0;
+        item.baseSugar = Number(parsed.sugar) || 0;
+        item.baseSodium = Number(parsed.sodium) || 0;
+        item.oil = 'normal';
+        item.oilAdjustable = Boolean(parsed.oilAdjustable);
+        item.searchOpen = false;
+        showToast(`อัปเดตเป็น "${item.name}" แล้ว`);
+      } catch {
+        showToast('ค้นหาเมนูด้วย AI ไม่สำเร็จ');
+      } finally {
+        item.searching = false;
+        renderAiReviewModal();
+      }
+    }
+
+    function addSuggestedAddon(aIdx) {
+      const ad = aiReviewAddons[aIdx];
+      if (!ad) return;
+      addQuickReviewItem(ad.name, ad.kcal || 0, ad.protein || 0, ad.fat || 0, ad.carbs || 0, ad.sugar || 0, ad.sodium || 0, ad.unit || 'ที่', Boolean(ad.oilAdjustable));
     }
 
     function adjustReviewQty(idx, delta) {
@@ -1421,7 +1515,8 @@
       aiReviewItems.push({
         id: 'r_' + Date.now() + '_q', name, unit, qty: 1,
         baseKcal: kcal, baseProtein: protein, baseFat: fat, baseCarbs: carbs,
-        baseSugar: sugar, baseSodium: sodium, oil: 'normal', oilAdjustable, alternatives: []
+        baseSugar: sugar, baseSodium: sodium, oil: 'normal', oilAdjustable, alternatives: [],
+        searchOpen: false, searchQuery: '', searching: false
       });
       renderAiReviewModal();
     }
