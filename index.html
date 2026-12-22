@@ -64,7 +64,7 @@
         <div class="min-w-0">
           <div class="flex items-baseline gap-1.5 min-w-0">
             <h1 class="brand-title text-lg font-extrabold leading-tight text-slate-900 tracking-tight">AntiFat</h1>
-            <span class="text-[11px] font-semibold text-emerald-700 truncate">By Kenjiro (V 1.02)</span>
+            <span class="text-[11px] font-semibold text-emerald-700 truncate">(V 1.03)</span>
           </div>
           <p id="header-date" class="text-[11px] text-slate-600 truncate">วันนี้</p>
           <p id="header-profile" class="text-[10px] text-emerald-700 font-medium truncate">โปรไฟล์ของฉัน</p>
@@ -1254,7 +1254,14 @@
 ให้ alternatives มี 2-3 ตัวต่อรายการ และ suggestedAddons มี 3 อย่างที่เข้ากับเมนูจริง รายละเอียดเพิ่มเติม: ${textPrompt || 'ไม่มี'}`;
         const parts = [{ text: promptText }];
         if (uploadedBase64) parts.push({ inlineData: { mimeType: uploadedMime, data: uploadedBase64 } });
-        const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } }) });
+        const payload = JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } });
+        let res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
+        // Auto-Retry 1 รอบหากติด HTTP 429 หรือ 503
+        if (res.status === 429 || res.status === 503) {
+          showToast(`AI ติดคิว (${res.status}) กำลังลองใหม่อัตโนมัติ...`);
+          await new Promise(r => setTimeout(r, 2500));
+          res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const rawText = String(data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
