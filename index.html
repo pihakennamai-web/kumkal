@@ -64,7 +64,7 @@
         <div class="min-w-0">
           <div class="flex items-baseline gap-1.5 min-w-0">
             <h1 class="brand-title text-lg font-extrabold leading-tight text-slate-900 tracking-tight">AntiFat</h1>
-            <span class="text-[11px] font-semibold text-emerald-700 truncate">By Kenjiro (V 1.01)</span>
+            <span class="text-[11px] font-semibold text-emerald-700 truncate">By Kenjiro (V 1.02)</span>
           </div>
           <p id="header-date" class="text-[11px] text-slate-600 truncate">วันนี้</p>
           <p id="header-profile" class="text-[10px] text-emerald-700 font-medium truncate">โปรไฟล์ของฉัน</p>
@@ -1249,16 +1249,19 @@
         const apiKey = (state.apiKey || '').trim();
         if (!apiKey) throw new Error('NO_KEY');
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const promptText = `วิเคราะห์อาหารนี้จากรูปและข้อความ แล้วพยายามแยกส่วนประกอบเด่นๆ ที่เห็นชัดหรือวางแยกกันออกมาเป็นรายการย่อยๆ (เช่น ชามก๋วยเตี๋ยว + แคบหมู + ไข่ลวก หรือ ข้าวกะเพราหมูสับ + ไข่ดาว) แทนที่จะรวบเป็นก้อนเดียวหากมีของแยกอยู่ ตอบเป็น JSON เท่านั้นในรูปแบบ:
-{"items":[{"name":"ชื่อเมนูย่อย","unit":"จาน/ชาม/ฟอง/ถ้วย/ชิ้น","qty":1,"grams":250,"kcal":450,"protein":20,"fat":16,"carbs":55,"sugar":4,"sodium":900,"oilAdjustable":true,"alternatives":[{"name":"ชื่อใกล้เคียง1","kcal":480,"protein":22,"fat":18,"carbs":55,"sugar":4,"sodium":950},{"name":"ชื่อใกล้เคียง2","kcal":430,"protein":19,"fat":14,"carbs":52,"sugar":3,"sodium":860},{"name":"ชื่อใกล้เคียง3","kcal":510,"protein":24,"fat":20,"carbs":58,"sugar":5,"sodium":1020}]}],"suggestedAddons":[{"name":"ท็อปปิ้งที่เข้ากับเมนูนี้จริง","kcal":90,"protein":5,"fat":7,"carbs":2,"sugar":0,"sodium":180,"unit":"ที่","oilAdjustable":false}]}
-ให้ suggestedAddons ส่งมา 3-4 อย่างที่เข้ากับเมนูที่ถ่ายจริง (เช่น ก๋วยเตี๋ยว -> กากหมู, ลูกชิ้นเพิ่ม, ไข่ต้ม/ไข่ออนเซ็น, แคบหมู; กะเพรา/ข้าว -> ข้าวเพิ่ม, ไข่ดาว, ไข่เจียว, หมูสับเพิ่ม; ส้มตำ -> ข้าวเหนียว, ขนมจีน, แคบหมู) และ alternatives ส่งมา 3-4 ตัวเลือกต่อรายการ
-ถ้ามีรายละเอียดเพิ่มเติม: ${textPrompt || 'ไม่มี'}`;
+        const promptText = `วิเคราะห์อาหารนี้และแยกส่วนประกอบเด่นๆ ที่เห็นชัดเป็นรายการย่อยๆ ตอบเป็น JSON เท่านั้น:
+{"items":[{"name":"ชื่อเมนูย่อย","unit":"จาน/ชาม/ฟอง","qty":1,"kcal":450,"protein":20,"fat":16,"carbs":55,"sugar":4,"sodium":900,"oilAdjustable":true,"alternatives":[{"name":"ชื่อใกล้เคียง","kcal":480,"protein":22,"fat":18,"carbs":55,"sugar":4,"sodium":950}]}],"suggestedAddons":[{"name":"ท็อปปิ้งเข้ากับเมนู","kcal":90,"protein":5,"fat":7,"carbs":2,"sugar":0,"sodium":180,"unit":"ที่","oilAdjustable":false}]}
+ให้ alternatives มี 2-3 ตัวต่อรายการ และ suggestedAddons มี 3 อย่างที่เข้ากับเมนูจริง รายละเอียดเพิ่มเติม: ${textPrompt || 'ไม่มี'}`;
         const parts = [{ text: promptText }];
         if (uploadedBase64) parts.push({ inlineData: { mimeType: uploadedMime, data: uploadedBase64 } });
         const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        const rawText = String(data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+        const cleanText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+        const jsonMatch = cleanText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('JSON ผิดรูปแบบ');
+        const parsed = JSON.parse(jsonMatch[0]);
 
         let items = Array.isArray(parsed.items) && parsed.items.length
           ? parsed.items
@@ -1286,7 +1289,10 @@
         openAiReviewModal(items, suggestedAddons);
         showToast('แยกส่วนประกอบเสร็จแล้ว!');
       } catch (err) {
-        showToast(err.message === 'NO_KEY' ? 'กรุณาใส่ Gemini API Key ที่แท็บโปรไฟล์ก่อน' : 'เรียก AI ไม่สำเร็จ กรอกเองได้เลย');
+        const msg = err?.message || '';
+        showToast(msg === 'NO_KEY'
+          ? 'กรุณาใส่ Gemini API Key ที่แท็บโปรไฟล์ก่อน'
+          : `เรียก AI ไม่สำเร็จ (${msg || 'ไม่ทราบสาเหตุ'})`);
       } finally {
         btn.disabled = false; loading.classList.add('hidden');
       }
