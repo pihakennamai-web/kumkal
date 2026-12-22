@@ -91,11 +91,11 @@
             </div>
             <div>
               <p class="text-[11px] text-zinc-400">แคลอรี่วันนี้ <span id="kcal-pct" class="font-semibold text-emerald-400">(0%)</span></p>
-              <div class="flex items-baseline gap-1">
+              <div class="flex items-baseline gap-1 whitespace-nowrap">
                 <span id="kcal-eaten" class="text-2xl font-bold text-white">0</span>
                 <span class="text-xs text-zinc-400">/ <span id="kcal-target">1,800</span> kcal</span>
               </div>
-              <p id="kcal-remaining" class="text-[11px] text-emerald-400 font-medium mt-0.5">เหลืออีก 1,800 kcal</p>
+              <p id="kcal-remaining" class="text-[11px] text-emerald-400 font-medium mt-0.5 whitespace-nowrap">เหลืออีก 1,800 kcal</p>
             </div>
           </div>
           <span id="goal-badge" class="inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ลดน้ำหนักตามเป้า</span>
@@ -1022,8 +1022,8 @@
 
       const diff = targetKcal - kcal;
       const remEl = document.getElementById('kcal-remaining');
-      remEl.textContent = diff >= 0 ? `เหลืออีก ${diff.toLocaleString()} kcal` : `🚨 เกินเป้า ${Math.abs(diff).toLocaleString()} kcal (${kcalRawPct}%)`;
-      remEl.className = `text-[11px] font-medium mt-0.5 ${diff >= 0 ? 'text-emerald-400' : 'text-rose-500 font-bold'}`;
+      remEl.textContent = diff >= 0 ? `เหลืออีก ${diff.toLocaleString()} kcal` : `🚨 เกินเป้า ${Math.abs(diff).toLocaleString()} kcal`;
+      remEl.className = `text-[11px] font-medium mt-0.5 whitespace-nowrap ${diff >= 0 ? 'text-emerald-400' : 'text-rose-500 font-bold'}`;
 
       const kcalBarEl = document.getElementById('kcal-progress');
       kcalBarEl.style.width = `${Math.min(100, kcalRawPct)}%`;
@@ -1232,14 +1232,14 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const MAX_SIZE = 900;
+          const MAX_SIZE = 640;
           let w = img.width, h = img.height;
           if (w > h && w > MAX_SIZE) { h = Math.round((h * MAX_SIZE) / w); w = MAX_SIZE; }
           else if (h > MAX_SIZE) { w = Math.round((w * MAX_SIZE) / h); h = MAX_SIZE; }
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
           document.getElementById('food-image-preview').src = dataUrl;
           document.getElementById('image-preview-wrap').classList.remove('hidden');
           document.getElementById('image-placeholder').classList.add('hidden');
@@ -1271,7 +1271,7 @@
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
         const promptText = `วิเคราะห์อาหารนี้และแยกส่วนประกอบเด่นๆ ที่เห็นชัดเป็นรายการย่อยๆ ตอบเป็น JSON เท่านั้น:
 {"items":[{"name":"ชื่อเมนูย่อย","unit":"จาน/ชาม/ฟอง","qty":1,"kcal":450,"protein":20,"fat":16,"carbs":55,"sugar":4,"sodium":900,"oilAdjustable":true,"alternatives":[{"name":"ชื่อใกล้เคียง","kcal":480,"protein":22,"fat":18,"carbs":55,"sugar":4,"sodium":950}]}],"suggestedAddons":[{"name":"ท็อปปิ้งเข้ากับเมนู","kcal":90,"protein":5,"fat":7,"carbs":2,"sugar":0,"sodium":180,"unit":"ที่","oilAdjustable":false}]}
-ให้ alternatives มี 2-3 ตัวต่อรายการ และ suggestedAddons มี 3 อย่างที่เข้ากับเมนูจริง รายละเอียดเพิ่มเติม: ${textPrompt || 'ไม่มี'}`;
+ให้ alternatives มี 1-2 ตัวต่อรายการ และ suggestedAddons มี 2 อย่างที่เข้ากับเมนูจริง รายละเอียดเพิ่มเติม: ${textPrompt || 'ไม่มี'}`;
         const parts = [{ text: promptText }];
         if (uploadedBase64) parts.push({ inlineData: { mimeType: uploadedMime, data: uploadedBase64 } });
         const payload = JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } });
